@@ -52,6 +52,9 @@ export const WeightTelemetryPanel = ({
       ? client.trainer_weigh_in_schedule
       : [0]
   )
+  const [weighInTime, setWeighInTime] = useState<string>(
+    client.weigh_in_time || '08:00'
+  )
   const [savingSchedule, setSavingSchedule] = useState(false)
   const [scheduleMsg, setScheduleMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
@@ -64,7 +67,8 @@ export const WeightTelemetryPanel = ({
         ? client.trainer_weigh_in_schedule
         : [0]
     )
-  }, [client.id, client.trainer_weigh_in_schedule])
+    setWeighInTime(client.weigh_in_time || '08:00')
+  }, [client.id, client.trainer_weigh_in_schedule, client.weigh_in_time])
 
   useEffect(() => {
     if (!hasConsent || !client.id) {
@@ -119,10 +123,13 @@ export const WeightTelemetryPanel = ({
     setSavingSchedule(true)
     setScheduleMsg(null)
     try {
+      const primaryDay = schedule.length > 0 ? schedule[0] : null
       const { data, error } = await supabase
         .from('profiles')
         .update({
           trainer_weigh_in_schedule: schedule,
+          weigh_in_day: primaryDay,
+          weigh_in_time: weighInTime || '08:00',
           updated_at: new Date().toISOString(),
         })
         .eq('id', client.id)
@@ -245,11 +252,23 @@ export const WeightTelemetryPanel = ({
           })}
         </div>
 
-        {clientPersonalScheduleDiffers && (
-          <p className="text-[11px] text-zinc-500">
-            Athlete personal preference: {formatDayLabels(client.weigh_in_schedule)}
-          </p>
-        )}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <label className="flex items-center gap-2 text-xs text-zinc-400">
+            <span>Reminder Time</span>
+            <input
+              type="time"
+              value={weighInTime}
+              disabled={isDeactivated}
+              onChange={(e) => setWeighInTime(e.target.value)}
+              className="rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-xs font-medium text-zinc-200 focus:border-emerald-500 focus:outline-none disabled:opacity-50"
+            />
+          </label>
+          {clientPersonalScheduleDiffers && (
+            <p className="text-[11px] text-zinc-500">
+              Athlete personal preference: {formatDayLabels(client.weigh_in_schedule)}
+            </p>
+          )}
+        </div>
       </form>
 
       {/* Part 2: GDPR-Consented Weight History */}

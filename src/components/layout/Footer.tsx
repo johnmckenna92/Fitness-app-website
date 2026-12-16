@@ -57,7 +57,12 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="mt-8 pt-8 border-t border-zinc-850 flex flex-col sm:flex-row items-center justify-between gap-4 text-zinc-400">
-          <p>© {new Date().getFullYear()} MacroStack Technologies Ltd. Registered in England & Wales.</p>
+          <div className="space-y-1 text-center sm:text-left">
+            <p>© {new Date().getFullYear()} MacroStack Technologies Ltd. Registered in England &amp; Wales.</p>
+            <p className="text-[11px] text-zinc-500">
+              Contains public sector information licensed under the Open Government Licence v3.0
+            </p>
+          </div>
           <div className="flex gap-4">
             <span className="hover:text-zinc-300 cursor-pointer">Privacy Policy</span>
             <span className="hover:text-zinc-300 cursor-pointer">Terms of Service</span>

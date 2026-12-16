@@ -1,17 +1,53 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Check } from 'lucide-react'
+import { ArrowLeft, Check, AlertCircle } from 'lucide-react'
 import { SEO } from '../components/seo/SEO'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
+import {
+  STRIPE_PRICE_MAP,
+  createBillingPortalSession,
+  fetchBillingInvoices,
+  type BillingInvoice,
+} from '../lib/stripe'
 import { AddonMarketplaceCard } from '../components/marketplace/AddonMarketplaceCard'
-import { ADDON_CATALOG, type MarketplaceAddon } from '../components/marketplace/addonCatalog'
+import {
+  ADDON_SUITES,
+  SEAT_CAPACITY_UPGRADES,
+  isAddonSuiteActive,
+  type MarketplaceAddon,
+} from '../components/marketplace/addonCatalog'
 import { ClientInheritanceTree } from '../components/marketplace/ClientInheritanceTree'
 import { InvoiceHistoryTable } from '../components/marketplace/InvoiceHistoryTable'
-import type { Tables, Json } from '../types/database'
+import type { Tables } from '../types/database'
 
 type Profile = Tables<'profiles'>
 type TrainerLicense = Tables<'trainer_licenses'>
+
+async function extractCheckoutErrorMessage(err: unknown, fallback: string): Promise<string> {
+  if (err && typeof err === 'object' && 'context' in err) {
+    const ctx = (err as { context?: unknown }).context
+    if (ctx && typeof (ctx as Response).json === 'function') {
+      try {
+        const body = await (ctx as Response).clone().json()
+        if (body && typeof body.error === 'string' && body.error.trim()) {
+          return body.error
+        }
+      } catch {
+        // ignore JSON parse failure
+      }
+    }
+  }
+  return err instanceof Error && err.message ? err.message : fallback
+}
+
+function isSeatTierActive(maxClients: number | null | undefined, seatKey: string): boolean {
+  const cap = maxClients ?? 1
+  if (seatKey === 'client_seats_10') return cap === 10
+  if (seatKey === 'client_seats_25') return cap === 25
+  if (seatKey === 'client_seats_unlimited') return cap >= 9999
+  return false
+}
 
 export const AddonsMarketplace = () => {
   const { user } = useAuth()
@@ -22,10 +58,14 @@ export const AddonsMarketplace = () => {
   const [loading, setLoading] = useState(true)
   const [checkoutLoadingKey, setCheckoutLoadingKey] = useState<string | null>(null)
   const [statusMsg, setStatusMsg] = useState<string | null>(null)
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [invoices, setInvoices] = useState<BillingInvoice[]>([])
+  const [invoicesLoading, setInvoicesLoading] = useState(true)
+  const [invoicesError, setInvoicesError] = useState<string | null>(null)
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
-    if (params.get('success') === 'true' || params.get('session_id')) {
+    if (params.get('payment') === 'success' || params.get('success') === 'true' || params.get('session_id')) {
       setStatusMsg('Subscription active. Your workspace capabilities have been updated.')
       window.history.replaceState({}, document.title, window.location.pathname)
     }
@@ -73,18 +113,44 @@ export const AddonsMarketplace = () => {
         setLoading(false)
       }
     }
+
+    async function loadInvoices() {
+      if (!user) return
+      setInvoicesLoading(true)
+      setInvoicesError(null)
+      try {
+        const list = await fetchBillingInvoices()
+        setInvoices(list)
+      } catch (err) {
+        console.error('Invoices error:', err)
+        setInvoicesError(err instanceof Error ? err.message : 'Unable to load billing history.')
+      } finally {
+        setInvoicesLoading(false)
+      }
+    }
+
     loadData()
+    loadInvoices()
   }, [user])
 
   const handlePurchaseAddon = async (addon: MarketplaceAddon) => {
     if (!user) return
     setCheckoutLoadingKey(addon.key)
     setStatusMsg(null)
+    setErrorMsg(null)
 
     try {
+      const resolvedPriceId =
+        STRIPE_PRICE_MAP[addon.key] ??
+        (addon.priceId.startsWith('price_1') ? addon.priceId : '')
+
+      if (!resolvedPriceId) {
+        throw new Error(`Unsupported checkout SKU: ${addon.key}`)
+      }
+
       const { data, error } = await supabase.functions.invoke('stripe-checkout', {
         body: {
-          price_id: addon.priceId,
+          price_id: resolvedPriceId,
           customer_id: stripeCustomerId || undefined,
           addon_key: addon.key,
           purchase_type: addon.key.startsWith('client_seats_') ? 'seats' : 'addon',
@@ -103,46 +169,34 @@ export const AddonsMarketplace = () => {
       }
     } catch (err: unknown) {
       console.error('Checkout error:', err)
-      setStatusMsg(`Checkout failed: ${(err as Error).message || 'Unable to redirect to payment portal.'}`)
+      const message = await extractCheckoutErrorMessage(err, 'Unable to redirect to payment portal.')
+      setErrorMsg(`Checkout failed: ${message}`)
       setCheckoutLoadingKey(null)
     }
   }
 
-  const handleToggleAddon = async (key: string) => {
+  const handleManageBilling = async (addon: MarketplaceAddon) => {
     if (!user) return
-    const updated = activeAddons.includes(key)
-      ? activeAddons.filter((k) => k !== key)
-      : [...activeAddons, key]
-
-    setActiveAddons(updated)
+    setCheckoutLoadingKey(addon.key)
     setStatusMsg(null)
+    setErrorMsg(null)
 
     try {
-      const { error } = await supabase.from('trainer_licenses').upsert(
-        {
-          trainer_id: user.id,
-          tier: license?.tier || 'pro',
-          max_clients: license?.max_clients || 10,
-          add_ons: updated as unknown as Json,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'trainer_id' }
-      )
-
-      if (error) throw error
-      setStatusMsg(`Module ${activeAddons.includes(key) ? 'deactivated' : 'activated and cascading to clients'}.`)
-      setTimeout(() => setStatusMsg(null), 3000)
+      const portalUrl = await createBillingPortalSession('/add-ons')
+      window.location.href = portalUrl
     } catch (err: unknown) {
-      console.error('Toggle error:', err)
-      setStatusMsg(`Notice: ${(err as Error).message || 'Updated in local session'}`)
+      console.error('Billing portal error:', err)
+      const message = err instanceof Error ? err.message : 'Unable to open billing portal.'
+      setErrorMsg(message)
+      setCheckoutLoadingKey(null)
     }
   }
 
   return (
     <>
       <SEO
-        title="Licenses & Features | MacroStack Trainer Workspace"
-        description="Manage professional licenses, modular feature capabilities, and billing history."
+        title="Licences & Features | MacroStack Trainer Workspace"
+        description="Manage professional licences, consolidated capability suites, and billing history."
       />
 
       <div className="min-h-screen bg-zinc-950 text-zinc-100">
@@ -157,13 +211,13 @@ export const AddonsMarketplace = () => {
               </Link>
               <div>
                 <div className="flex items-center gap-2">
-                  <h1 className="text-2xl font-bold tracking-tight text-white">Licenses & Features</h1>
+                  <h1 className="text-2xl font-bold tracking-tight text-white">Licences & Features</h1>
                   <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-400 border border-emerald-500/20">
                     Workspace Licensing
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-zinc-400">
-                  Features enabled here are automatically inherited by all your active clients.
+                  Bespoke Tile Editor is included standard on all tiers. Capability suites enabled here cascade automatically to all active clients.
                 </p>
               </div>
             </div>
@@ -182,24 +236,51 @@ export const AddonsMarketplace = () => {
             </div>
           )}
 
+          {errorMsg && (
+            <div className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-400">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
+
           <ClientInheritanceTree
             activeAddons={activeAddons}
             clients={clients}
-            maxClients={license?.max_clients || 10}
+            maxClients={license?.max_clients ?? 1}
           />
 
           <div className="space-y-4">
             <div>
-              <h2 className="text-base font-semibold text-white">Feature Modules & Toggles</h2>
-              <p className="text-xs text-zinc-400">Manage client-facing capabilities. Billed monthly in UK £ GBP.</p>
+              <h2 className="text-base font-semibold text-white">Capability Suites</h2>
+              <p className="text-xs text-zinc-400">Three consolidated suites at £14.99/mo each. Billed monthly in UK £ GBP.</p>
             </div>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              {ADDON_CATALOG.map((addon) => (
+              {ADDON_SUITES.map((addon) => (
                 <AddonMarketplaceCard
                   key={addon.key}
                   addon={addon}
-                  isActive={activeAddons.includes(addon.key)}
-                  onToggle={handleToggleAddon}
+                  isActive={isAddonSuiteActive(activeAddons, addon.key)}
+                  onManage={handleManageBilling}
+                  onPurchase={handlePurchaseAddon}
+                  isLoading={checkoutLoadingKey === addon.key}
+                  disabled={loading || (checkoutLoadingKey !== null && checkoutLoadingKey !== addon.key)}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <h2 className="text-base font-semibold text-white">Seat Capacity Upgrades</h2>
+              <p className="text-xs text-zinc-400">Unbundled monthly roster capacity. Starter includes 1 active client seat for £0/mo.</p>
+            </div>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+              {SEAT_CAPACITY_UPGRADES.map((addon) => (
+                <AddonMarketplaceCard
+                  key={addon.key}
+                  addon={addon}
+                  isActive={isSeatTierActive(license?.max_clients, addon.key)}
+                  onManage={handleManageBilling}
                   onPurchase={handlePurchaseAddon}
                   isLoading={checkoutLoadingKey === addon.key}
                   disabled={loading || (checkoutLoadingKey !== null && checkoutLoadingKey !== addon.key)}
@@ -212,9 +293,13 @@ export const AddonsMarketplace = () => {
           <div className="pt-8 border-t border-zinc-800 space-y-4">
             <div>
               <h2 className="text-base font-semibold text-white">Billing & Payment History</h2>
-              <p className="text-xs text-zinc-400">View recent license charges, subscription renewals, and download VAT receipts.</p>
+              <p className="text-xs text-zinc-400">View recent licence charges, subscription renewals, and download VAT receipts.</p>
             </div>
-            <InvoiceHistoryTable />
+            <InvoiceHistoryTable
+              invoices={invoices}
+              loading={invoicesLoading}
+              error={invoicesError}
+            />
           </div>
         </div>
       </div>

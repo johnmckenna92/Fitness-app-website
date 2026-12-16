@@ -16,6 +16,7 @@ type Profile = Tables<'profiles'>
 export const TrainerRoster = () => {
   const { user } = useAuth()
   const [clients, setClients] = useState<Profile[]>([])
+  const [maxClients, setMaxClients] = useState<number>(1)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -23,16 +24,24 @@ export const TrainerRoster = () => {
       if (!user) return
       setLoading(true)
       try {
-        const { data, error } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('trainer_id', user.id)
-          .order('full_name')
+        const [rosterRes, licenseRes] = await Promise.all([
+          supabase
+            .from('profiles')
+            .select('*')
+            .eq('trainer_id', user.id)
+            .order('full_name'),
+          supabase
+            .from('trainer_licenses')
+            .select('max_clients')
+            .eq('trainer_id', user.id)
+            .maybeSingle(),
+        ])
 
-        if (error) {
-          console.error('Error fetching roster:', error.message)
+        if (rosterRes.error) {
+          console.error('Error fetching roster:', rosterRes.error.message)
         }
-        setClients(data || [])
+        setClients(rosterRes.data || [])
+        setMaxClients(licenseRes.data?.max_clients ?? 1)
       } catch (err) {
         console.error('Roster error:', err)
       } finally {
@@ -41,6 +50,10 @@ export const TrainerRoster = () => {
     }
     fetchRoster()
   }, [user])
+
+  const occupiedSeats = clients.filter(
+    (c) => (c.client_state || 'active') === 'active' || c.client_state === 'frozen'
+  ).length
 
   const handleUpdateClientState = async (
     clientId: string,
@@ -118,7 +131,11 @@ export const TrainerRoster = () => {
           <CustomFlagBuilder />
 
           {/* Single-Use Invite Link Generator */}
-          <SingleUseInviteGenerator trainerId={user?.id} />
+          <SingleUseInviteGenerator
+            trainerId={user?.id}
+            occupiedSeats={occupiedSeats}
+            maxClients={maxClients}
+          />
 
           {/* Active Clients List & Inactive/Paused Quarantined Drawer */}
           <ActiveRosterList

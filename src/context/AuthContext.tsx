@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react'
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react'
 import type { User, Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import type { Profile, UserRole } from '../types/database'
@@ -8,6 +8,7 @@ interface AuthContextType {
   session: Session | null
   profile: Profile | null
   role: UserRole | null
+  isBanned: boolean
   loading: boolean
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>
   signUp: (
@@ -28,6 +29,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [session, setSession] = useState<Session | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState<boolean>(true)
+  const lastFocusRefreshRef = useRef<number>(0)
 
   const fetchProfile = useCallback(async (userId: string): Promise<Profile | null> => {
     try {
@@ -100,6 +102,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [fetchProfile])
 
+  useEffect(() => {
+    if (!user) return
+
+    const handleFocus = () => {
+      const now = Date.now()
+      if (now - lastFocusRefreshRef.current < 30_000) return
+      lastFocusRefreshRef.current = now
+      void refreshProfile()
+    }
+
+    window.addEventListener('focus', handleFocus)
+    return () => {
+      window.removeEventListener('focus', handleFocus)
+    }
+  }, [user, refreshProfile])
+
   const signIn = async (email: string, password: string) => {
     try {
       const { error } = await supabase.auth.signInWithPassword({
@@ -164,12 +182,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }
 
   const role = profile?.role || (user?.user_metadata?.role as UserRole) || (user ? 'client' : null)
+  const isBanned = profile?.is_banned === true
 
   const value: AuthContextType = {
     user,
     session,
     profile,
     role,
+    isBanned,
     loading,
     signIn,
     signUp,

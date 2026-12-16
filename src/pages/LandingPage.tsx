@@ -67,7 +67,7 @@ export const LandingPage: React.FC = () => {
 
           <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800">
             <BrainCircuit className="w-6 h-6 text-emerald-400 mb-3" />
-            <h3 className="text-base font-bold text-white mb-1">3. The Coach's Command Center</h3>
+            <h3 className="text-base font-bold text-white mb-1">3. The Coach's Command Centre</h3>
             <p className="text-xs text-zinc-400 mb-3">Manage your entire roster from one place. Access real-time food logs and monitor adherence.</p>
             <div className="text-xs text-zinc-300 flex items-start gap-1.5"><Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" /> Automatically unlock premium app features for your clients.</div>
           </div>

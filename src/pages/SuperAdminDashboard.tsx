@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Activity, ArrowLeft, Power, Users, FileText, DollarSign, Zap } from 'lucide-react'
+import { Activity, ArrowLeft, Power, Users, FileText, Zap } from 'lucide-react'
 import { SEO } from '../components/seo/SEO'
-import { GlobalPricingManager } from '../components/admin/GlobalPricingManager'
 import { AdminKillSwitchModal } from '../components/admin/AdminKillSwitchModal'
 import { UserDirectoryTab } from '../components/admin/UserDirectoryTab'
 import { GrantTrialModal } from '../components/admin/GrantTrialModal'
@@ -12,7 +11,7 @@ import { AuditLogTab } from '../components/admin/AuditLogTab'
 import { TestOpsTriggersTab } from '../components/admin/TestOpsTriggersTab'
 import { adminService, type AdminOverview, type AdminUserRow, type UsageLeaderboardRow } from '../services/adminService'
 
-type AdminTab = 'directory' | 'usage' | 'audit' | 'pricing' | 'ops'
+type AdminTab = 'directory' | 'usage' | 'audit' | 'ops'
 
 export const SuperAdminDashboard = () => {
   const [activeTab, setActiveTab] = useState<AdminTab>('directory')
@@ -126,7 +125,6 @@ export const SuperAdminDashboard = () => {
               { id: 'directory' as const, label: 'User Directory', icon: Users },
               { id: 'usage' as const, label: 'Usage Monitor', icon: Activity },
               { id: 'audit' as const, label: 'Audit Log', icon: FileText },
-              { id: 'pricing' as const, label: 'Pricing & Catalogue', icon: DollarSign },
               { id: 'ops' as const, label: 'Test & Ops Triggers', icon: Zap },
             ].map((tab) => (
               <button
@@ -150,7 +148,6 @@ export const SuperAdminDashboard = () => {
           )}
           {activeTab === 'usage' && <UsageMonitorTab onSuspendRequest={handleSuspendFromUsage} />}
           {activeTab === 'audit' && <AuditLogTab />}
-          {activeTab === 'pricing' && <GlobalPricingManager />}
           {activeTab === 'ops' && <TestOpsTriggersTab onStateMutated={triggerRefresh} />}
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { ShieldCheck, CheckCircle2, AlertCircle } from 'lucide-react'
 import type { Tables } from '../../types/database'
-import { ADDON_CATALOG } from './addonCatalog'
+import { ADDON_SUITES, isAddonSuiteActive } from './addonCatalog'
 
 type Profile = Tables<'profiles'>
 
@@ -72,8 +72,8 @@ export const ClientInheritanceTree = ({
           Features Currently Cascading to All Linked Athletes
         </h4>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {ADDON_CATALOG.filter((a) => !a.key.startsWith('client_seats_')).map((addon) => {
-            const isActive = activeAddons.includes(addon.key)
+          {ADDON_SUITES.map((addon) => {
+            const isActive = isAddonSuiteActive(activeAddons, addon.key)
             return (
               <div
                 key={addon.key}

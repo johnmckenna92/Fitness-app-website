@@ -1,23 +1,36 @@
 import { useState, useEffect } from 'react'
 import { Cookie, ShieldCheck, X } from 'lucide-react'
 
+const COOKIE_CONSENT_KEY = 'macrostack_cookie_consent'
+const LEGACY_COOKIE_CONSENT_KEY = 'kl_cookie_consent'
+
 export const GDPRCookieBanner = () => {
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
-    const consent = localStorage.getItem('kl_cookie_consent')
+    let consent = localStorage.getItem(COOKIE_CONSENT_KEY)
+    if (!consent) {
+      const legacyConsent = localStorage.getItem(LEGACY_COOKIE_CONSENT_KEY)
+      if (legacyConsent) {
+        localStorage.setItem(COOKIE_CONSENT_KEY, legacyConsent)
+        localStorage.removeItem(LEGACY_COOKIE_CONSENT_KEY)
+        consent = legacyConsent
+      }
+    }
     if (!consent) {
       setVisible(true)
     }
   }, [])
 
   const handleAcceptAll = () => {
-    localStorage.setItem('kl_cookie_consent', JSON.stringify({ essential: true, analytics: true }))
+    localStorage.setItem(COOKIE_CONSENT_KEY, JSON.stringify({ essential: true, analytics: true }))
+    localStorage.removeItem(LEGACY_COOKIE_CONSENT_KEY)
     setVisible(false)
   }
 
   const handleEssentialOnly = () => {
-    localStorage.setItem('kl_cookie_consent', JSON.stringify({ essential: true, analytics: false }))
+    localStorage.setItem(COOKIE_CONSENT_KEY, JSON.stringify({ essential: true, analytics: false }))
+    localStorage.removeItem(LEGACY_COOKIE_CONSENT_KEY)
     setVisible(false)
   }
 

@@ -13,6 +13,7 @@ import {
   Settings,
   ShoppingBag,
   LifeBuoy,
+  Utensils,
 } from 'lucide-react'
 
 export const DashboardLayout: React.FC = () => {
@@ -23,6 +24,7 @@ export const DashboardLayout: React.FC = () => {
 
   const trainerLinks = [
     { l: 'Clients', p: '/roster', i: Users, match: (path: string) => path === '/roster' || path.startsWith('/client/') },
+    { l: 'Meal Templates', p: '/meal-templates', i: Utensils, match: (path: string) => path.startsWith('/meal-templates') },
     { l: 'Licenses & Features', p: '/add-ons', i: ShoppingBag, match: (path: string) => path.startsWith('/add-ons') },
     { l: 'Support', p: '/support', i: LifeBuoy, match: (path: string) => path.startsWith('/support') },
     ...(profile?.is_super_admin === true
@@ -52,7 +54,7 @@ export const DashboardLayout: React.FC = () => {
           <div className="w-7 h-7 rounded bg-emerald-500 flex items-center justify-center text-zinc-950 font-bold">
             <Activity className="w-4 h-4 stroke-[2.5]" />
           </div>
-          <span className="font-bold text-sm text-zinc-900 dark:text-white">KINETIC<span className="text-emerald-500 dark:text-emerald-400">LAB</span></span>
+          <span className="font-bold text-sm text-zinc-900 dark:text-white">MACRO<span className="text-emerald-500 dark:text-emerald-400">STACK</span></span>
         </div>
         <button onClick={() => setOpen(!open)} className="p-1 text-zinc-500 dark:text-zinc-400">
           {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -83,7 +85,7 @@ export const DashboardLayout: React.FC = () => {
               <Activity className="w-5 h-5 stroke-[2.5]" />
             </div>
             <div>
-              <span className="font-bold text-sm text-zinc-900 dark:text-white block">KINETIC<span className="text-emerald-500 dark:text-emerald-400">LAB</span></span>
+              <span className="font-bold text-sm text-zinc-900 dark:text-white block">MACRO<span className="text-emerald-500 dark:text-emerald-400">STACK</span></span>
               <span className="text-[10px] uppercase font-mono text-zinc-500 dark:text-zinc-400 block">Portal Workstation</span>
             </div>
           </Link>

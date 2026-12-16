@@ -1,15 +1,10 @@
+import type { TrainerAddonSuiteKey } from '../../types/database'
+
 export type AddonIcon =
-  | 'scanner'
-  | 'importer'
-  | 'cooking'
-  | 'planner'
-  | 'grocery'
-  | 'editor'
-  | 'telemetry'
-  | 'push'
+  | 'kitchen'
+  | 'automation'
+  | 'adaptive'
   | 'seats'
-  | 'blueprint'
-  | 'dynamic_activity'
 
 export interface MarketplaceAddon {
   key: string
@@ -18,125 +13,95 @@ export interface MarketplaceAddon {
   priceMonthly: string
   priceId: string
   inheritedFeature: string
+  includedFeatures?: string[]
   icon: AddonIcon
 }
 
-export const ADDON_CATALOG: MarketplaceAddon[] = [
+export const LEGACY_ADDON_SUITE_MAP: Record<string, TrainerAddonSuiteKey> = {
+  smart_label_scanner: 'smart_kitchen',
+  web_recipe_importer: 'smart_kitchen',
+  cooking_mode: 'smart_kitchen',
+  ai_meal_planner: 'smart_kitchen',
+  grocery_analytics: 'smart_kitchen',
+  telemetry_flags: 'coach_automation',
+  push_triggers: 'coach_automation',
+  intelligent_coach_chat: 'coach_automation',
+  adaptive_training_blueprint: 'adaptive_performance',
+  dynamic_activity_level: 'adaptive_performance',
+}
+
+export function isAddonSuiteActive(activeAddons: string[], suiteOrLegacyKey: string): boolean {
+  if (!Array.isArray(activeAddons) || activeAddons.length === 0) return false
+  if (activeAddons.includes(suiteOrLegacyKey)) return true
+
+  const targetSuite = LEGACY_ADDON_SUITE_MAP[suiteOrLegacyKey] ?? suiteOrLegacyKey
+  if (activeAddons.includes(targetSuite)) return true
+
+  return activeAddons.some((key) => LEGACY_ADDON_SUITE_MAP[key] === targetSuite)
+}
+
+export const ADDON_SUITES: MarketplaceAddon[] = [
   {
-    key: 'adaptive_training_blueprint',
-    title: 'Adaptive Training Blueprint',
-    description: 'Auto-detects client training days from on-device wearable activity without manual scheduling.',
-    priceMonthly: '£9.99/mo',
-    priceId: 'price_adaptive_training_blueprint',
-    inheritedFeature: 'Athletes automatically receive adaptive training-day macro adjustments based on their verified sessions.',
-    icon: 'blueprint',
-  },
-  {
-    key: 'dynamic_activity_level',
-    title: 'Dynamic Activity Level',
-    description: 'Dynamically scales daily calorie and carbohydrate targets from 7-day rolling activity without overwriting coach baselines.',
+    key: 'smart_kitchen',
+    title: 'Smart Kitchen Suite',
+    description: 'Complete meal preparation and nutrition capture toolkit for your rostered athletes.',
     priceMonthly: '£14.99/mo',
-    priceId: 'price_dynamic_activity_level',
-    inheritedFeature: 'Athletes benefit from responsive 7-day activity scaling computed privately on their device.',
-    icon: 'dynamic_activity',
+    priceId: 'price_smart_kitchen',
+    inheritedFeature: 'Athletes gain Smart Label Scanner, Web Recipe Importer, Hands-Free Cooking Mode, and Dynamic Meal Planner with zero paywalls.',
+    includedFeatures: [
+      'Smart Label Scanner',
+      'Web Recipe Importer',
+      'Hands-Free Cooking Mode',
+      'Dynamic Meal Planner',
+    ],
+    icon: 'kitchen',
   },
   {
-    key: 'smart_label_scanner',
-    title: 'Smart Label Scanner',
-    description: 'Instantly decode nutritional information from food labels with intelligent document scanning.',
-    priceMonthly: '£12.99/mo',
-    priceId: 'price_smart_label_scanner',
-    inheritedFeature: 'Clients can effortlessly scan physical food labels for rapid macro logging.',
-    icon: 'scanner',
-  },
-  {
-    key: 'intelligent_coach_chat',
-    title: 'Intelligent Coach Chat',
-    description: '24/7 automated protocol assistance and meal adjustments tailored to client targets.',
-    priceMonthly: '£19.99/mo',
-    priceId: 'price_intelligent_coach_chat',
-    inheritedFeature: 'Athletes get intelligent 24/7 nutrition guidance without increasing trainer workload.',
-    icon: 'planner',
-  },
-  {
-    key: 'web_recipe_importer',
-    title: 'Web Recipe Importer',
-    description: 'Import and normalise any recipe from web URLs with automatic ingredient matching.',
+    key: 'coach_automation',
+    title: 'Coach Automation Suite',
+    description: 'Proactive adherence monitoring, automated check-in sequences, and smart client guidance.',
     priceMonthly: '£14.99/mo',
-    priceId: 'price_web_recipe_importer',
-    inheritedFeature: 'Clients can paste recipe URLs to automatically calculate macros and log meals.',
-    icon: 'importer',
+    priceId: 'price_coach_automation',
+    inheritedFeature: 'Athletes receive timely weigh-in reminders, contextual push triggers, and 24/7 Intelligent Coach Chat support.',
+    includedFeatures: [
+      'Adherence Telemetry Flags',
+      'Pre-Defined Push Triggers',
+      'Automated Weigh-In Reminders',
+    ],
+    icon: 'automation',
   },
   {
-    key: 'cooking_mode',
-    title: 'Hands-Free Cooking Mode',
-    description: 'Step-by-step interactive cooking assistant with keep-awake display lock and preparation timer guidance.',
-    priceMonthly: '£9.99/mo',
-    priceId: 'price_cooking_mode',
-    inheritedFeature: 'Athletes get screen wake-lock interactive cooking flows directly inside their prescribed daily meal detail.',
-    icon: 'cooking',
-  },
-  {
-    key: 'ai_meal_planner',
-    title: 'Dynamic Meal Planner',
-    description: 'Automated weekly meal curation dynamically adjusting to macro variances and UK food ingredient availability.',
-    priceMonthly: '£19.99/mo',
-    priceId: 'price_ai_meal_planner',
-    inheritedFeature: 'Athletes receive personalised alternative recipe swaps that match their exact remaining macronutrient targets.',
-    icon: 'planner',
-  },
-  {
-    key: 'grocery_analytics',
-    title: 'Grocery Analytics',
-    description: 'Cost-optimisation and macro-efficiency breakdown for weekly shopping lists.',
+    key: 'adaptive_performance',
+    title: 'Adaptive Performance Suite',
+    description: 'Wearable-driven training day detection and rolling 7-day expenditure calibration.',
     priceMonthly: '£14.99/mo',
-    priceId: 'price_grocery_analytics',
-    inheritedFeature: 'Clients see price-per-protein metrics and smart substitution alerts while shopping.',
-    icon: 'grocery',
+    priceId: 'price_adaptive_performance',
+    inheritedFeature: 'Athletes benefit from Adaptive Training Blueprint and Dynamic Activity Level TDEE scaling without overwriting coach baselines.',
+    includedFeatures: [
+      'Adaptive Training Blueprint',
+      'Dynamic Activity Level (wearable TDEE scaling)',
+    ],
+    icon: 'adaptive',
   },
+]
+
+export const SEAT_CAPACITY_UPGRADES: MarketplaceAddon[] = [
   {
-    key: 'bespoke_tile_editor',
-    title: 'Bespoke Tile Editor',
-    description: 'Design custom mobile home screen layouts for your clients with personalized tiles and branding.',
-    priceMonthly: '£24.99/mo',
-    priceId: 'price_bespoke_tile_editor',
-    inheritedFeature: 'Clients experience a tailored mobile app home screen designed exclusively by you.',
-    icon: 'editor',
-  },
-  {
-    key: 'telemetry_flags',
-    title: 'Telemetry Flags',
-    description: 'Advanced real-time alerts for client adherence, RAG status changes, and macro variances.',
-    priceMonthly: '£19.99/mo',
-    priceId: 'price_telemetry_flags',
-    inheritedFeature: 'Clients benefit from proactive coaching interventions based on real-time biometric and logging data.',
-    icon: 'telemetry',
-  },
-  {
-    key: 'push_triggers',
-    title: 'Push Triggers',
-    description: 'Automated push notification sequences for check-ins, hydration reminders, and habit tracking.',
-    priceMonthly: '£9.99/mo',
-    priceId: 'price_push_triggers',
-    inheritedFeature: 'Clients receive timely, contextual reminders directly to their mobile lock screens.',
-    icon: 'push',
-  },
-  {
-    key: 'client_seats_5',
-    title: '+5 Client Seats',
-    description: 'Expand your coaching roster capacity by 5 additional active athlete seats.',
+    key: 'client_seats_10',
+    title: '10 Client Seats',
+    description: 'Expand your coaching roster capacity to 10 active athlete seats.',
     priceMonthly: '£29.99/mo',
-    priceId: 'price_client_seats_5',
-    inheritedFeature: 'Grants access to 5 more clients with full inheritance of your active feature modules.',
+    priceId: 'price_client_seats_10',
+    inheritedFeature: 'Grants access for up to 10 clients with full inheritance of your active capability suites.',
     icon: 'seats',
   },
   {
-    key: 'client_seats_10',
-    title: '+10 Client Seats',
-    description: 'Expand your coaching roster capacity by 10 additional active athlete seats at a discount.',
+    key: 'client_seats_25',
+    title: '25 Client Seats',
+    description: 'Scale your independent coaching practice with up to 25 active athlete seats.',
     priceMonthly: '£49.99/mo',
-    priceId: 'price_client_seats_10',
-    inheritedFeature: 'Grants access to 10 more clients with full inheritance of your active feature modules.',
+    priceId: 'price_client_seats_25',
+    inheritedFeature: 'Grants access for up to 25 clients with full inheritance of your active capability suites.',
     icon: 'seats',
   },
   {
@@ -145,9 +110,14 @@ export const ADDON_CATALOG: MarketplaceAddon[] = [
     description: 'Uncapped active athlete seats for high-volume coaching teams and studios.',
     priceMonthly: '£99.99/mo',
     priceId: 'price_client_seats_unlimited',
-    inheritedFeature: 'Grants unlimited client seats with full inheritance of your active feature modules.',
+    inheritedFeature: 'Grants unlimited client seats with full inheritance of your active capability suites.',
     icon: 'seats',
   },
+]
+
+export const ADDON_CATALOG: MarketplaceAddon[] = [
+  ...ADDON_SUITES,
+  ...SEAT_CAPACITY_UPGRADES,
 ]
 
 

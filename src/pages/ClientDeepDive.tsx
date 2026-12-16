@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { ArrowLeft, ChevronRight, Users, Lock, ArrowRight, Smartphone } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Users } from 'lucide-react'
 import { SEO } from '../components/seo/SEO'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
 import { TileEditorCanvas } from '../components/client-deep-dive/tile-editor/TileEditorCanvas'
 import { MacroGovernancePanel } from '../components/client-deep-dive/MacroGovernancePanel'
 import { TrainingAndActivityPanel } from '../components/client-deep-dive/TrainingAndActivityPanel'
+import { MealPlanAssignmentPanel } from '../components/client-deep-dive/MealPlanAssignmentPanel'
 import { WeightTelemetryPanel } from '../components/client-deep-dive/WeightTelemetryPanel'
+import { ActivitySummaryPanel } from '../components/client-deep-dive/ActivitySummaryPanel'
 import { PushNotificationSender } from '../components/client-deep-dive/PushNotificationSender'
 import type { Tables } from '../types/database'
 
@@ -52,8 +54,6 @@ export const ClientDeepDive = () => {
     }
     loadData()
   }, [id, user])
-
-  const hasTileEditorAddon = activeAddons.includes('bespoke_tile_editor')
 
   return (
     <>
@@ -122,41 +122,12 @@ export const ClientDeepDive = () => {
             <div className="space-y-8">
               
               {/* Per-Client UI Configuration Override */}
-              {hasTileEditorAddon ? (
-                <TileEditorCanvas
-                  trainerId={user?.id || ''}
-                  client={client}
-                  onClientUpdated={(updated) => setClient({ ...client, ...updated })}
-                  activeAddons={activeAddons}
-                />
-              ) : (
-                <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 backdrop-blur flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-950 border border-zinc-800 text-zinc-500">
-                      <Lock className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <Smartphone className="h-4 w-4 text-emerald-400" />
-                        <span className="text-sm font-semibold text-white">Bespoke Tile Editor</span>
-                        <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-[10px] font-semibold text-zinc-400 border border-zinc-700">
-                          ADD-ON LOCKED
-                        </span>
-                      </div>
-                      <p className="mt-1 text-xs text-zinc-400">
-                        Unlock custom mobile home screen layouts and per-client widget overrides in the marketplace.
-                      </p>
-                    </div>
-                  </div>
-                  <Link
-                    to="/add-ons"
-                    className="inline-flex items-center gap-1.5 shrink-0 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-400 hover:bg-emerald-500/20 transition"
-                  >
-                    <span>Enable in Marketplace</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-              )}
+              <TileEditorCanvas
+                trainerId={user?.id || ''}
+                client={client}
+                onClientUpdated={(updated) => setClient({ ...client, ...updated })}
+                activeAddons={activeAddons}
+              />
 
               {/* Macro Governance */}
               <MacroGovernancePanel
@@ -171,11 +142,21 @@ export const ClientDeepDive = () => {
                 onClientUpdated={(updated) => setClient({ ...client, ...updated })}
               />
 
+              {/* Meal Engine: Master Template Assignment & Daily Instance */}
+              <MealPlanAssignmentPanel
+                client={client}
+                activeAddons={activeAddons}
+                onClientUpdated={(updated) => setClient({ ...client, ...updated })}
+              />
+
               {/* Weigh-In Schedule & Consented Weight Trend */}
               <WeightTelemetryPanel
                 client={client}
                 onClientUpdated={(updated) => setClient({ ...client, ...updated })}
               />
+
+              {/* Opt-In Daily Activity & Recovery Summaries */}
+              <ActivitySummaryPanel client={client} />
 
               {/* Push Notifications */}
               <PushNotificationSender

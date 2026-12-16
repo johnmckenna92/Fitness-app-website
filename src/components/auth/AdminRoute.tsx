@@ -3,6 +3,7 @@ import { Navigate, Link } from 'react-router-dom'
 import { Loader2, ShieldAlert, Lock } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { supabase } from '../../lib/supabase'
+import { AccountSuspendedView } from './AccountSuspendedView'
 
 interface AdminRouteProps {
   children: React.ReactNode
@@ -11,7 +12,7 @@ interface AdminRouteProps {
 const REQUIRE_ADMIN_MFA = import.meta.env.VITE_REQUIRE_ADMIN_MFA === 'true'
 
 export const AdminRoute: React.FC<AdminRouteProps> = ({ children }) => {
-  const { user, profile, loading } = useAuth()
+  const { user, profile, loading, isBanned } = useAuth()
   const [mfaChecking, setMfaChecking] = useState<boolean>(REQUIRE_ADMIN_MFA)
   const [mfaVerified, setMfaVerified] = useState<boolean>(!REQUIRE_ADMIN_MFA)
 
@@ -61,6 +62,11 @@ export const AdminRoute: React.FC<AdminRouteProps> = ({ children }) => {
         <p className="text-sm font-medium tracking-wide">Verifying administrative clearance...</p>
       </div>
     )
+  }
+
+  if (user && isBanned) {
+    sessionStorage.removeItem('macrostack_checkout_intent')
+    return <AccountSuspendedView />
   }
 
   if (!user || profile?.is_super_admin !== true) {

@@ -2,6 +2,7 @@ import React from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { Loader2 } from 'lucide-react'
+import { AccountSuspendedView } from './AccountSuspendedView'
 
 interface ProtectedRouteProps {
   children: React.ReactNode
@@ -12,8 +13,13 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   children,
   allowedRoles,
 }) => {
-  const { user, role, loading } = useAuth()
+  const { user, role, loading, isBanned } = useAuth()
   const location = useLocation()
+
+  if (!loading && user && isBanned) {
+    sessionStorage.removeItem('macrostack_checkout_intent')
+    return <AccountSuspendedView />
+  }
 
   // Strict interception guard: If checkout intent is pending, stand down and return early
   if (sessionStorage.getItem('macrostack_checkout_intent')) {

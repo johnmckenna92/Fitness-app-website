@@ -1,26 +1,80 @@
 import { loadStripe, type Stripe } from '@stripe/stripe-js'
+import { supabase } from './supabase'
+
+export interface BillingInvoice {
+  id: string
+  number: string
+  date: string | null
+  description: string
+  amount: number
+  currency: string
+  status: string
+  pdfUrl: string | null
+}
+
+async function extractEdgeFunctionError(err: unknown, fallback: string): Promise<string> {
+  if (err && typeof err === 'object' && 'context' in err) {
+    const ctx = (err as { context?: unknown }).context
+    if (ctx && typeof (ctx as Response).json === 'function') {
+      try {
+        const body = await (ctx as Response).clone().json()
+        if (body && typeof body.error === 'string' && body.error.trim()) {
+          return body.error
+        }
+      } catch {
+        // ignore JSON parse failure
+      }
+    }
+  }
+  return err instanceof Error && err.message ? err.message : fallback
+}
+
+export async function createBillingPortalSession(
+  returnPath: '/client-dashboard' | '/add-ons' | '/roster' = '/add-ons'
+): Promise<string> {
+  const { data, error } = await supabase.functions.invoke('stripe-portal', {
+    body: {
+      action: 'create_portal_session',
+      return_path: returnPath,
+    },
+  })
+
+  if (error) {
+    throw new Error(await extractEdgeFunctionError(error, 'Unable to open billing portal.'))
+  }
+
+  if (!data?.portal_url || typeof data.portal_url !== 'string') {
+    throw new Error('Unable to generate billing portal URL.')
+  }
+
+  return data.portal_url
+}
+
+export async function fetchBillingInvoices(): Promise<BillingInvoice[]> {
+  const { data, error } = await supabase.functions.invoke('stripe-portal', {
+    body: {
+      action: 'list_invoices',
+    },
+  })
+
+  if (error) {
+    throw new Error(await extractEdgeFunctionError(error, 'Unable to load billing history.'))
+  }
+
+  return Array.isArray(data?.invoices) ? (data.invoices as BillingInvoice[]) : []
+}
 
 export const STRIPE_PRICE_MAP: Record<string, string> = {
   'pro': 'price_1UafjLKWNmTjTb7F2pdeCWv8',
-  'athlete': 'price_1UafkgKWNmTjTb7FaeO07EHX',
-  'seats_5': 'price_client_seats_5',
-  'seats_10': 'price_client_seats_10',
-  'seats_unlimited': 'price_client_seats_unlimited',
-  'adaptive_training_blueprint': 'price_adaptive_training_blueprint',
-  'dynamic_activity_level': 'price_dynamic_activity_level',
-  'smart_scanner': 'price_smart_label_scanner',
-  'smart_label_scanner': 'price_smart_label_scanner',
-  'coach_chat': 'price_intelligent_coach_chat',
-  'intelligent_coach_chat': 'price_intelligent_coach_chat',
-  'tile_editor': 'price_bespoke_tile_editor',
-  'bespoke_tile_editor': 'price_bespoke_tile_editor',
-  'cooking_mode': 'price_cooking_mode',
-  'web_recipe_importer': 'price_web_recipe_importer',
-  'ai_meal_planner': 'price_ai_meal_planner',
-  'grocery_analytics': 'price_grocery_analytics',
-  'telemetry_flags': 'price_telemetry_flags',
-  'push_triggers': 'price_push_triggers',
-  'addon_scanner': 'price_smart_label_scanner',
+  'seats_10': 'price_1Ul9DRKWNmTjTb7FE0ITPjDt',
+  'client_seats_10': 'price_1Ul9DRKWNmTjTb7FE0ITPjDt',
+  'seats_25': 'price_1Ul9DkKWNmTjTb7FhFaDpHnD',
+  'client_seats_25': 'price_1Ul9DkKWNmTjTb7FhFaDpHnD',
+  'seats_unlimited': 'price_1Ul9E3KWNmTjTb7FMA4o6F4h',
+  'client_seats_unlimited': 'price_1Ul9E3KWNmTjTb7FMA4o6F4h',
+  'smart_kitchen': 'price_1Ul9BSKWNmTjTb7F7QQWlcx8',
+  'coach_automation': 'price_1Ul9BwKWNmTjTb7FJ12TUPat',
+  'adaptive_performance': 'price_1Ul9ChKWNmTjTb7FpdXqY6H4',
 }
 
 export const REVERSE_STRIPE_PRICE_MAP: Record<string, string> = Object.entries(STRIPE_PRICE_MAP).reduce(

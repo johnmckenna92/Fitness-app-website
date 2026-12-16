@@ -17,6 +17,7 @@ import {
   GripVertical,
 } from 'lucide-react'
 import { useTileEditorStore, type TileConfig } from '../../../stores/useTileEditorStore'
+import { isAddonSuiteActive } from '../../marketplace/addonCatalog'
 import { supabase } from '../../../lib/supabase'
 import type { Json, Tables } from '../../../types/database'
 
@@ -324,7 +325,7 @@ export const TileEditorCanvas = ({
   }
 
   const unassignedCatalog = catalog.filter(
-    (c) => (!c.requiredAddon || activeAddons.includes(c.requiredAddon)) && !tiles.some((t) => t.id === c.id)
+    (c) => (!c.requiredAddon || isAddonSuiteActive(activeAddons, c.requiredAddon)) && !tiles.some((t) => t.id === c.id)
   )
 
   // Live preview tiles: strictly visible only, pinned tile forced to index 0, rest sorted by order
@@ -456,7 +457,7 @@ export const TileEditorCanvas = ({
 
             <div className="space-y-2.5 max-h-[440px] overflow-y-auto pr-1">
               {previewTiles.map((tile) => {
-                const isGated = tile.requiredAddon && !activeAddons.includes(tile.requiredAddon)
+                const isGated = tile.requiredAddon && !isAddonSuiteActive(activeAddons, tile.requiredAddon)
                 return (
                   <div
                     key={tile.id}

@@ -1,24 +1,36 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { SEO } from '../components/seo/SEO'
-import { Check, ArrowRight, ShieldCheck, Zap, Users, User, FileText, Layers, Loader2, Calendar, TrendingUp } from 'lucide-react'
+import { Check, ArrowRight, ShieldCheck, Zap, Users, User, Loader2, ChefHat, Activity, TrendingUp } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
 import { STRIPE_PRICE_MAP, REVERSE_STRIPE_PRICE_MAP } from '../lib/stripe'
 
 const PRICE_ID_TO_INTENT_MAP: Record<string, string> = {
-  'price_pro_monthly': 'pro',
-  'price_athlete_monthly': 'athlete',
-  'price_client_seats_5': 'seats_5',
-  'price_client_seats_10': 'seats_10',
-  'price_client_seats_unlimited': 'seats_unlimited',
-  'price_adaptive_training_blueprint': 'adaptive_training_blueprint',
-  'price_dynamic_activity_level': 'dynamic_activity_level',
-  'price_smart_label_scanner': 'smart_scanner',
-  'price_intelligent_coach_chat': 'coach_chat',
-  'price_bespoke_tile_editor': 'tile_editor',
   'price_1UafjLKWNmTjTb7F2pdeCWv8': 'pro',
-  'price_1UafkgKWNmTjTb7FaeO07EHX': 'athlete',
+  'price_client_seats_10': 'seats_10',
+  'price_client_seats_25': 'seats_25',
+  'price_client_seats_unlimited': 'seats_unlimited',
+  'price_smart_kitchen': 'smart_kitchen',
+  'price_coach_automation': 'coach_automation',
+  'price_adaptive_performance': 'adaptive_performance',
+}
+
+async function extractCheckoutErrorMessage(err: unknown, fallback: string): Promise<string> {
+  if (err && typeof err === 'object' && 'context' in err) {
+    const ctx = (err as { context?: unknown }).context
+    if (ctx && typeof (ctx as Response).json === 'function') {
+      try {
+        const body = await (ctx as Response).clone().json()
+        if (body && typeof body.error === 'string' && body.error.trim()) {
+          return body.error
+        }
+      } catch {
+        // ignore JSON parse failure
+      }
+    }
+  }
+  return err instanceof Error && err.message ? err.message : fallback
 }
 
 export const PricingPage: React.FC = () => {
@@ -58,6 +70,7 @@ export const PricingPage: React.FC = () => {
           price_id: resolvedPriceId,
           customer_id: profile?.stripe_customer_id || undefined,
           tier,
+          return_path: audience === 'coaches' ? '/add-ons' : '/client-dashboard',
         },
       })
 
@@ -70,7 +83,8 @@ export const PricingPage: React.FC = () => {
       }
     } catch (err: unknown) {
       console.error('Checkout error:', err)
-      setCheckoutError((err as Error).message || 'Unable to connect to payment portal.')
+      const message = await extractCheckoutErrorMessage(err, 'Unable to connect to payment portal.')
+      setCheckoutError(message)
       setCheckoutLoadingId(null)
     }
   }
@@ -96,54 +110,39 @@ export const PricingPage: React.FC = () => {
       price: '£9.99',
       period: 'month',
       badge: 'Most Popular',
-      priceId: 'price_pro_monthly',
-      description: 'Adaptive Training Blueprint, Hands-Free Cooking Mode, Intelligent Coach Chat, and smart scanning.',
+      priceId: 'price_1UafjLKWNmTjTb7F2pdeCWv8',
+      description: 'Adaptive Training Blueprint, Dynamic Activity Level, weight trends, Hands-Free Cooking Mode, Intelligent Coach Chat, and unlimited shopping list recipes.',
       highlight: true,
       features: [
         'Everything in Free / Core',
         'Adaptive Training Blueprint (wearable workout detection)',
+        'Weight trends & 7-day rolling averages',
+        'Dynamic Activity Level (7-day rolling calorie & carb scaling)',
         'Hands-Free Cooking Mode & Intelligent Coach Chat',
         'Smart Label & Recipe Scanner + Web Recipe URL Importer',
-        '5 daily discovery swipes & 15 weekly shopping additions',
+        'Dynamic Meal Planner & Document Import for coach protocols',
+        '20 daily discovery swipes & unlimited weekly shopping list recipes',
       ],
       ctaText: 'Upgrade to Pro',
       ctaLink: '/signup',
       ctaStyle: 'bg-emerald-400 text-zinc-950 font-bold hover:bg-emerald-300',
     },
-    {
-      name: 'Athlete',
-      price: '£19.99',
-      period: 'month',
-      priceId: 'price_athlete_monthly',
-      description: 'Dynamic Activity Level scaling, unlimited shopping additions, and deep grocery analytics.',
-      highlight: false,
-      features: [
-        'Everything in Pro',
-        'Dynamic Activity Level (7-day rolling calorie & carb scaling)',
-        'Deep Analytics & Grocery Insights',
-        '20 daily discovery swipes & unlimited shopping additions',
-        'Dynamic Meal Planner & Document Import for coach protocols',
-      ],
-      ctaText: 'Get Athlete',
-      ctaLink: '/signup',
-      ctaStyle: 'bg-zinc-800 text-zinc-100 hover:bg-zinc-700',
-    },
   ]
 
   const coachBaseTier = {
-    name: 'Base Platform',
+    name: 'Starter (Base Platform)',
     price: '£0',
     period: 'forever',
     badge: 'Free Entry',
     description: 'Start coaching on MacroStack with zero upfront risk. Everything you need to manage your first athlete with enterprise-grade telemetry.',
     features: [
       '1 Trainer Account + 1 Active Client Seat included',
+      'Bespoke Tile Editor included standard for custom client mobile home screens',
       'Core telemetry & real-time client adherence metrics',
-      'Basic Web-to-Mobile Tile Editor layout configuration',
       'Collaborative shopping list and daily meal visibility',
       'Direct in-app coach chat channel',
-      'Instant access to modular features via Add-ons Marketplace',
-      'Clients automatically inherit your enabled modules (zero athlete paywalls)',
+      'Instant access to capability suites via Add-ons Marketplace',
+      'Clients automatically inherit your enabled suites (zero athlete paywalls)',
     ],
     ctaText: 'Start for Free (1 Client)',
     ctaLink: '/signup?role=coach',
@@ -152,19 +151,19 @@ export const PricingPage: React.FC = () => {
 
   const capacityUpgrades = [
     {
-      name: '+5 Client Seats',
+      name: '10 Client Seats',
       price: '£29.99',
       period: 'mo',
-      priceId: 'price_client_seats_5',
-      description: 'Expand your roster capacity for growing independent client books.',
+      priceId: 'price_client_seats_10',
+      description: 'Expand your roster capacity up to 10 active athlete seats.',
       highlight: false,
     },
     {
-      name: '+10 Client Seats',
+      name: '25 Client Seats',
       price: '£49.99',
       period: 'mo',
-      priceId: 'price_client_seats_10',
-      description: 'Scale your team with volume-discounted seat blocks.',
+      priceId: 'price_client_seats_25',
+      description: 'Scale your practice with volume-discounted seat capacity.',
       highlight: false,
     },
     {
@@ -172,51 +171,35 @@ export const PricingPage: React.FC = () => {
       price: '£99.99',
       period: 'mo',
       priceId: 'price_client_seats_unlimited',
-      description: 'Uncapped athlete seats with priority database synchronization.',
+      description: 'Uncapped athlete seats with priority database synchronisation.',
       highlight: true,
     },
   ]
 
   const modularFeatures = [
     {
-      name: 'Adaptive Training Blueprint',
-      price: '£9.99',
-      period: 'mo',
-      priceId: 'price_adaptive_training_blueprint',
-      description: 'Auto-detects client training days from on-device wearable activity without manual scheduling.',
-      icon: Calendar,
-    },
-    {
-      name: 'Dynamic Activity Level',
+      name: 'Smart Kitchen Suite',
       price: '£14.99',
       period: 'mo',
-      priceId: 'price_dynamic_activity_level',
-      description: 'Dynamically scales daily calorie & carb targets from 7-day rolling activity without overwriting coach baselines.',
+      priceId: 'price_smart_kitchen',
+      description: 'Includes Smart Label Scanner, Web Recipe Importer, Hands-Free Cooking Mode, and Dynamic Meal Planner.',
+      icon: ChefHat,
+    },
+    {
+      name: 'Coach Automation Suite',
+      price: '£14.99',
+      period: 'mo',
+      priceId: 'price_coach_automation',
+      description: 'Includes Adherence Telemetry Flags, Pre-Defined Push Triggers, and Automated Weigh-In Reminders.',
+      icon: Activity,
+    },
+    {
+      name: 'Adaptive Performance Suite',
+      price: '£14.99',
+      period: 'mo',
+      priceId: 'price_adaptive_performance',
+      description: 'Includes Adaptive Training Blueprint and Dynamic Activity Level (wearable TDEE scaling).',
       icon: TrendingUp,
-    },
-    {
-      name: 'Smart Recipe Scanner',
-      price: '£12.99',
-      period: 'mo',
-      priceId: 'price_smart_label_scanner',
-      description: 'Instantly decode nutritional information from food labels with intelligent document scanning.',
-      icon: FileText,
-    },
-    {
-      name: 'Intelligent Coach Chat',
-      price: '£19.99',
-      period: 'mo',
-      priceId: 'price_intelligent_coach_chat',
-      description: '24/7 automated protocol assistance and meal adjustments tailored to client targets.',
-      icon: Zap,
-    },
-    {
-      name: 'Bespoke Tile Editor',
-      price: '£24.99',
-      period: 'mo',
-      priceId: 'price_bespoke_tile_editor',
-      description: 'Design custom mobile home screen layouts for your clients with personalized tiles and branding.',
-      icon: Layers,
     },
   ]
 
@@ -278,7 +261,7 @@ export const PricingPage: React.FC = () => {
 
       {/* Pricing Grid */}
       {audience === 'personal' ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto items-stretch">
           {personalTiers.map((t) => (
             <div
               key={t.name}

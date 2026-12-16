@@ -1,17 +1,10 @@
 import {
   Check,
   Zap,
-  Scan,
-  DownloadCloud,
   ChefHat,
-  BrainCircuit,
-  ShoppingCart,
-  LayoutTemplate,
   Activity,
-  Bell,
   Users,
   Loader2,
-  Calendar,
   TrendingUp,
 } from 'lucide-react'
 import type { MarketplaceAddon } from './addonCatalog'
@@ -19,7 +12,8 @@ import type { MarketplaceAddon } from './addonCatalog'
 interface AddonMarketplaceCardProps {
   addon: MarketplaceAddon
   isActive: boolean
-  onToggle: (key: string) => void
+  onToggle?: (key: string) => void
+  onManage?: (addon: MarketplaceAddon) => void
   onPurchase?: (addon: MarketplaceAddon) => void
   disabled?: boolean
   isLoading?: boolean
@@ -29,34 +23,21 @@ export const AddonMarketplaceCard = ({
   addon,
   isActive,
   onToggle,
+  onManage,
   onPurchase,
   disabled,
   isLoading,
 }: AddonMarketplaceCardProps) => {
   const getIcon = () => {
     switch (addon.icon) {
-      case 'scanner':
-        return <Scan className="h-5 w-5 text-emerald-400" />
-      case 'importer':
-        return <DownloadCloud className="h-5 w-5 text-indigo-400" />
-      case 'cooking':
-        return <ChefHat className="h-5 w-5 text-amber-400" />
-      case 'planner':
-        return <BrainCircuit className="h-5 w-5 text-sky-400" />
-      case 'grocery':
-        return <ShoppingCart className="h-5 w-5 text-lime-400" />
-      case 'editor':
-        return <LayoutTemplate className="h-5 w-5 text-fuchsia-400" />
-      case 'telemetry':
-        return <Activity className="h-5 w-5 text-rose-400" />
-      case 'push':
-        return <Bell className="h-5 w-5 text-violet-400" />
+      case 'kitchen':
+        return <ChefHat className="h-5 w-5 text-emerald-400" />
+      case 'automation':
+        return <Activity className="h-5 w-5 text-emerald-400" />
+      case 'adaptive':
+        return <TrendingUp className="h-5 w-5 text-emerald-400" />
       case 'seats':
-        return <Users className="h-5 w-5 text-orange-400" />
-      case 'blueprint':
-        return <Calendar className="h-5 w-5 text-emerald-400" />
-      case 'dynamic_activity':
-        return <TrendingUp className="h-5 w-5 text-cyan-400" />
+        return <Users className="h-5 w-5 text-emerald-400" />
       default:
         return <Zap className="h-5 w-5 text-emerald-400" />
     }
@@ -64,11 +45,15 @@ export const AddonMarketplaceCard = ({
 
   const handleAction = () => {
     if (isActive) {
-      onToggle(addon.key)
+      if (onManage) {
+        onManage(addon)
+      } else {
+        onToggle?.(addon.key)
+      }
     } else if (onPurchase) {
       onPurchase(addon)
     } else {
-      onToggle(addon.key)
+      onToggle?.(addon.key)
     }
   }
 
@@ -100,6 +85,17 @@ export const AddonMarketplaceCard = ({
           <p className="mt-1.5 text-xs text-zinc-400 leading-relaxed">{addon.description}</p>
         </div>
 
+        {addon.includedFeatures && addon.includedFeatures.length > 0 && (
+          <ul className="mt-3 space-y-1.5">
+            {addon.includedFeatures.map((feat) => (
+              <li key={feat} className="flex items-center gap-2 text-[11px] text-zinc-300">
+                <Check className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                <span>{feat}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+
         {/* Client Inheritance explanation */}
         <div className="mt-4 rounded-xl border border-zinc-800 bg-zinc-950/80 p-3">
           <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-400">
@@ -116,7 +112,7 @@ export const AddonMarketplaceCard = ({
           disabled={disabled || isLoading}
           className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
             isActive
-              ? 'border border-rose-500/40 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20'
+              ? 'border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
               : 'bg-emerald-500 text-zinc-950 hover:bg-emerald-400 disabled:opacity-50'
           }`}
         >
@@ -126,7 +122,10 @@ export const AddonMarketplaceCard = ({
               <span>Redirecting to secure checkout...</span>
             </>
           ) : isActive ? (
-            <span>Disable Module</span>
+            <>
+              <Check className="h-3.5 w-3.5" />
+              <span>Active Plan</span>
+            </>
           ) : (
             <>
               <Check className="h-3.5 w-3.5" />

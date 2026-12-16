@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { isAddonSuiteActive } from '../components/marketplace/addonCatalog'
 
 export interface TileConfig {
   id: string
@@ -13,6 +14,13 @@ export interface TileConfig {
 }
 
 export const CATALOG_TILES: Omit<TileConfig, 'order' | 'isPinned' | 'visible'>[] = [
+  {
+    id: 'today_overview',
+    type: 'TodayOverviewWidget',
+    title: 'Today Overview (Unified)',
+    description: 'Compact 7-day strip, calorie ring, macro bars, steps, and body weight telemetry above the fold.',
+    props: {},
+  },
   {
     id: 'day_selector',
     type: 'DaySelectorWidget',
@@ -33,7 +41,7 @@ export const CATALOG_TILES: Omit<TileConfig, 'order' | 'isPinned' | 'visible'>[]
     title: 'Intelligent Coach & Smart Swap',
     description: 'Proactive daily macro gap insights with 1-tap Smart Swap and Coach Chat access.',
     props: { showQuickSwap: true, compact: false },
-    requiredAddon: 'intelligent_coach_chat',
+    requiredAddon: 'coach_automation',
   },
   {
     id: 'meal_breakdown',
@@ -62,7 +70,7 @@ export const CATALOG_TILES: Omit<TileConfig, 'order' | 'isPinned' | 'visible'>[]
     title: 'Interactive Hands-Free Cooking Mode',
     description: 'Keep-awake step-by-step kitchen assistant for scheduled meals.',
     props: { autoWakeLock: true },
-    requiredAddon: 'cooking_mode',
+    requiredAddon: 'smart_kitchen',
   },
   {
     id: 'recent_meals',
@@ -72,18 +80,25 @@ export const CATALOG_TILES: Omit<TileConfig, 'order' | 'isPinned' | 'visible'>[]
     props: { maxItems: 4 },
   },
   {
-    id: 'weekly_streak',
-    type: 'WeeklyStreakWidget',
-    title: 'Weekly Macro & Activity Streak',
-    description: 'Gamified server-verified adherence streak badge tracker.',
-    props: { showBadge: true },
+    id: 'weekly_review',
+    type: 'WeeklyReviewWidget',
+    title: 'Weekly Review Summary',
+    description: '7-day adherence, macro consistency, and coaching check-in digest.',
+    props: {},
   },
   {
-    id: 'water_tracker',
-    type: 'WaterTrackerWidget',
-    title: 'Hydration Target Counter',
-    description: 'Quick hydration logger in UK metric millilitres (ml).',
-    props: { targetMl: 2500 },
+    id: 'active_shop',
+    type: 'ActiveShopWidget',
+    title: 'Active Shopping List',
+    description: 'Quick-access snapshot of consolidated weekly grocery items.',
+    props: { compact: true },
+  },
+  {
+    id: 'meet_coach',
+    type: 'MeetCoachWidget',
+    title: 'Meet Your Coach',
+    description: 'Coach profile card, credentials, and direct support channel for linked clients.',
+    props: {},
   },
   {
     id: 'coach_notes_pin',
@@ -91,14 +106,6 @@ export const CATALOG_TILES: Omit<TileConfig, 'order' | 'isPinned' | 'visible'>[]
     title: 'Coach Focus & Protocol Directives',
     description: 'Pinned notes and weekly directives from the supervising personal trainer.',
     props: { highlightFirst: true },
-  },
-  {
-    id: 'recipe_ocr_quick_scan',
-    type: 'RecipeOcrQuickScan',
-    title: 'Smart Recipe Scanner Quick-Capture',
-    description: 'Instant camera shortcut to digitize paper PT plans and recipes.',
-    props: { enableAutoTagging: true },
-    requiredAddon: 'smart_label_scanner',
   },
 ]
 export const DEFAULT_MOBILE_LAYOUT: TileConfig[] = [
@@ -128,7 +135,7 @@ export const DEFAULT_MOBILE_LAYOUT: TileConfig[] = [
     visible: true,
     isPinned: false,
     props: { showQuickSwap: true, compact: false },
-    requiredAddon: 'intelligent_coach_chat',
+    requiredAddon: 'coach_automation',
   },
   {
     id: 'meal_breakdown',
@@ -165,7 +172,7 @@ export const DEFAULT_MOBILE_LAYOUT: TileConfig[] = [
     visible: true,
     isPinned: false,
     props: { autoWakeLock: true },
-    requiredAddon: 'cooking_mode',
+    requiredAddon: 'smart_kitchen',
   },
 ]
 
@@ -202,11 +209,13 @@ export const useTileEditorStore = create<TileEditorState>((set, get) => ({
 
   initialize: (existingLayout, activeAddons = []) => {
     const filteredCatalog = CATALOG_TILES.filter(
-      (c) => !c.requiredAddon || activeAddons.includes(c.requiredAddon)
+      (c) => !c.requiredAddon || isAddonSuiteActive(activeAddons, c.requiredAddon)
     )
 
     if (existingLayout && Array.isArray(existingLayout) && existingLayout.length > 0) {
+      const validTypes = new Set(CATALOG_TILES.map((c) => c.type))
       const hydrated = existingLayout
+        .filter((tile) => validTypes.has(tile.type))
         .map((tile, idx) => {
           const found = CATALOG_TILES.find((c) => c.id === tile.id || c.type === tile.type)
           return {
@@ -220,12 +229,12 @@ export const useTileEditorStore = create<TileEditorState>((set, get) => ({
             requiredAddon: tile.requiredAddon || found?.requiredAddon,
           }
         })
-        .filter((t) => !t.requiredAddon || activeAddons.includes(t.requiredAddon))
+        .filter((t) => !t.requiredAddon || isAddonSuiteActive(activeAddons, t.requiredAddon))
       hydrated.sort((a, b) => a.order - b.order)
       set({ tiles: hydrated, catalog: filteredCatalog, activeAddons, isDirty: false, selectedTileId: null })
     } else {
       const filteredDefault = DEFAULT_MOBILE_LAYOUT.filter(
-        (t) => !t.requiredAddon || activeAddons.includes(t.requiredAddon)
+        (t) => !t.requiredAddon || isAddonSuiteActive(activeAddons, t.requiredAddon)
       ).map((tile) => {
         const found = CATALOG_TILES.find((c) => c.id === tile.id || c.type === tile.type)
         return {
@@ -353,7 +362,7 @@ export const useTileEditorStore = create<TileEditorState>((set, get) => ({
   resetToDefault: () => {
     const { activeAddons } = get()
     const filteredDefault = DEFAULT_MOBILE_LAYOUT.filter(
-      (t) => !t.requiredAddon || activeAddons.includes(t.requiredAddon)
+      (t) => !t.requiredAddon || isAddonSuiteActive(activeAddons, t.requiredAddon)
     ).map((tile) => {
       const found = CATALOG_TILES.find((c) => c.id === tile.id || c.type === tile.type)
       return {

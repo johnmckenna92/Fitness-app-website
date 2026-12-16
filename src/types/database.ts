@@ -117,6 +117,7 @@ export type Database = {
           trainer_bio: string | null
           account_status: string
           account_number: string | null
+          assigned_meal_template_id?: string | null
           client_state: string | null
           self_managed_macros: boolean | null
           trainer_id: string | null
@@ -133,6 +134,8 @@ export type Database = {
           last_swipe_date: string | null
           trainer_weigh_in_schedule: number[]
           weigh_in_schedule: number[]
+          weigh_in_day: number | null
+          weigh_in_time: string | null
           trainer_data_sharing_consented_at: string | null
           is_super_admin: boolean
           is_banned: boolean
@@ -183,6 +186,8 @@ export type Database = {
           last_swipe_date?: string | null
           trainer_weigh_in_schedule?: number[]
           weigh_in_schedule?: number[]
+          weigh_in_day?: number | null
+          weigh_in_time?: string | null
           trainer_data_sharing_consented_at?: string | null
           is_super_admin?: boolean
           is_banned?: boolean
@@ -233,6 +238,8 @@ export type Database = {
           last_swipe_date?: string | null
           trainer_weigh_in_schedule?: number[]
           weigh_in_schedule?: number[]
+          weigh_in_day?: number | null
+          weigh_in_time?: string | null
           trainer_data_sharing_consented_at?: string | null
           is_super_admin?: boolean
           is_banned?: boolean
@@ -252,6 +259,7 @@ export type Database = {
       }
       recipes: {
         Row: {
+          allergens: string[]
           calories: number | null
           carbs: number | null
           cholesterol: number | null
@@ -261,49 +269,33 @@ export type Database = {
           fiber: number | null
           has_valid_image: boolean | null
           id: number
+          image_type: string | null
           image_url: string | null
           images: Json | null
           ingredient_quantities: Json | null
           ingredients: Json | null
           instructions: Json | null
+          is_community: boolean
+          meal_types: string[]
+          moderation_status: string
           prep_time: string | null
           protein: number | null
           saturated_fats: number | null
           servings: number | null
+          slug: string | null
           sodium: number | null
+          source: string
           sugar: number | null
-          tags: Json | null
+          tags: string[]
           title: string
           total_time: string | null
+          updated_at: string
+          user_id: string | null
+          visibility: string | null
           fatsecret_recipe_id: string | null
         }
         Insert: {
-          calories?: number | null
-          carbs?: number | null
-          cholesterol?: number | null
-          cook_time?: string | null
-          description?: string | null
-          fats?: number | null
-          fiber?: number | null
-          has_valid_image?: boolean | null
-          id: number
-          image_url?: string | null
-          images?: Json | null
-          ingredient_quantities?: Json | null
-          ingredients?: Json | null
-          instructions?: Json | null
-          prep_time?: string | null
-          protein?: number | null
-          saturated_fats?: number | null
-          servings?: number | null
-          sodium?: number | null
-          sugar?: number | null
-          tags?: Json | null
-          title: string
-          total_time?: string | null
-          fatsecret_recipe_id?: string | null
-        }
-        Update: {
+          allergens?: string[]
           calories?: number | null
           carbs?: number | null
           cholesterol?: number | null
@@ -313,20 +305,65 @@ export type Database = {
           fiber?: number | null
           has_valid_image?: boolean | null
           id?: number
+          image_type?: string | null
           image_url?: string | null
           images?: Json | null
           ingredient_quantities?: Json | null
           ingredients?: Json | null
           instructions?: Json | null
+          is_community?: boolean
+          meal_types?: string[]
+          moderation_status?: string
           prep_time?: string | null
           protein?: number | null
           saturated_fats?: number | null
           servings?: number | null
+          slug?: string | null
           sodium?: number | null
+          source?: string
           sugar?: number | null
-          tags?: Json | null
+          tags?: string[]
+          title: string
+          total_time?: string | null
+          updated_at?: string
+          user_id?: string | null
+          visibility?: string | null
+          fatsecret_recipe_id?: string | null
+        }
+        Update: {
+          allergens?: string[]
+          calories?: number | null
+          carbs?: number | null
+          cholesterol?: number | null
+          cook_time?: string | null
+          description?: string | null
+          fats?: number | null
+          fiber?: number | null
+          has_valid_image?: boolean | null
+          id?: number
+          image_type?: string | null
+          image_url?: string | null
+          images?: Json | null
+          ingredient_quantities?: Json | null
+          ingredients?: Json | null
+          instructions?: Json | null
+          is_community?: boolean
+          meal_types?: string[]
+          moderation_status?: string
+          prep_time?: string | null
+          protein?: number | null
+          saturated_fats?: number | null
+          servings?: number | null
+          slug?: string | null
+          sodium?: number | null
+          source?: string
+          sugar?: number | null
+          tags?: string[]
           title?: string
           total_time?: string | null
+          updated_at?: string
+          user_id?: string | null
+          visibility?: string | null
           fatsecret_recipe_id?: string | null
         }
         Relationships: []
@@ -364,6 +401,102 @@ export type Database = {
           look_alike_dictionary?: Json | null
           updated_at?: string | null
           user_id?: string
+        }
+        Relationships: []
+      }
+      coach_meal_templates: {
+        Row: {
+          id: string
+          trainer_id: string
+          title: string
+          description: string | null
+          target_calories: number | null
+          target_protein: number | null
+          target_carbs: number | null
+          target_fats: number | null
+          training_day_slots: Json
+          rest_day_slots: Json
+          is_active: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          trainer_id: string
+          title: string
+          description?: string | null
+          target_calories?: number | null
+          target_protein?: number | null
+          target_carbs?: number | null
+          target_fats?: number | null
+          training_day_slots?: Json
+          rest_day_slots?: Json
+          is_active?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          trainer_id?: string
+          title?: string
+          description?: string | null
+          target_calories?: number | null
+          target_protein?: number | null
+          target_carbs?: number | null
+          target_fats?: number | null
+          training_day_slots?: Json
+          rest_day_slots?: Json
+          is_active?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      client_daily_meal_instances: {
+        Row: {
+          id: string
+          user_id: string
+          trainer_id: string | null
+          template_id: string | null
+          instance_date: string
+          is_training_day: boolean
+          target_calories: number
+          target_protein: number
+          target_carbs: number
+          target_fats: number
+          slots: Json
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          trainer_id?: string | null
+          template_id?: string | null
+          instance_date: string
+          is_training_day?: boolean
+          target_calories?: number
+          target_protein?: number
+          target_carbs?: number
+          target_fats?: number
+          slots?: Json
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          trainer_id?: string | null
+          template_id?: string | null
+          instance_date?: string
+          is_training_day?: boolean
+          target_calories?: number
+          target_protein?: number
+          target_carbs?: number
+          target_fats?: number
+          slots?: Json
+          created_at?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -1054,7 +1187,76 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      record_swipe: {
+        Args: { p_recipe_id: number; p_action: string }
+        Returns: Json
+      }
+      get_recipe_recommendations: {
+        Args: { p_limit?: number }
+        Returns: {
+          allergens: string[]
+          calories: number | null
+          carbs: number | null
+          cholesterol: number | null
+          cook_time: string | null
+          description: string | null
+          fats: number | null
+          fiber: number | null
+          has_valid_image: boolean | null
+          id: number
+          image_url: string | null
+          images: Json | null
+          ingredient_quantities: Json | null
+          ingredients: Json | null
+          instructions: Json | null
+          match_score: number
+          meal_types: string[]
+          prep_time: string | null
+          protein: number | null
+          saturated_fats: number | null
+          servings: number | null
+          slug: string | null
+          sodium: number | null
+          source: string
+          sugar: number | null
+          tags: string[]
+          title: string
+          total_time: string | null
+        }[]
+      }
+      match_recipes_vector: {
+        Args: { p_user_id?: string; p_limit?: number; p_threshold?: number }
+        Returns: {
+          allergens: string[]
+          calories: number | null
+          carbs: number | null
+          cholesterol: number | null
+          cook_time: string | null
+          description: string | null
+          fats: number | null
+          fiber: number | null
+          has_valid_image: boolean | null
+          id: number
+          image_url: string | null
+          images: Json | null
+          ingredient_quantities: Json | null
+          ingredients: Json | null
+          instructions: Json | null
+          meal_types: string[]
+          prep_time: string | null
+          protein: number | null
+          saturated_fats: number | null
+          servings: number | null
+          similarity: number
+          slug: string | null
+          sodium: number | null
+          source: string
+          sugar: number | null
+          tags: string[]
+          title: string
+          total_time: string | null
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
@@ -1207,5 +1409,25 @@ export interface CertificationLink {
   title: string
   url: string
 }
+
+export type TrainerAddonSuiteKey =
+  | 'smart_kitchen'
+  | 'coach_automation'
+  | 'adaptive_performance'
+
+export type LegacyTrainerAddonKey =
+  | 'smart_label_scanner'
+  | 'web_recipe_importer'
+  | 'cooking_mode'
+  | 'ai_meal_planner'
+  | 'grocery_analytics'
+  | 'telemetry_flags'
+  | 'push_triggers'
+  | 'intelligent_coach_chat'
+  | 'adaptive_training_blueprint'
+  | 'dynamic_activity_level'
+  | 'bespoke_tile_editor'
+
+export type TrainerAddonKey = TrainerAddonSuiteKey | LegacyTrainerAddonKey
 
 

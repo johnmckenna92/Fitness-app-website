@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Calendar, TrendingUp, Lock, Check, AlertCircle, ShieldCheck, ArrowRight, Footprints } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
+import { isAddonSuiteActive } from '../marketplace/addonCatalog'
 import type { Tables } from '../../types/database'
 
 type Profile = Tables<'profiles'>
@@ -27,8 +28,8 @@ export const TrainingAndActivityPanel = ({
   activeAddons,
   onClientUpdated,
 }: TrainingAndActivityPanelProps) => {
-  const hasAdaptiveBlueprint = activeAddons.includes('adaptive_training_blueprint')
-  const hasDynamicActivity = activeAddons.includes('dynamic_activity_level')
+  const hasAdaptiveBlueprint = isAddonSuiteActive(activeAddons, 'adaptive_performance')
+  const hasDynamicActivity = isAddonSuiteActive(activeAddons, 'adaptive_performance')
   const isDeactivated = client.client_state === 'deactivated'
 
   const [trainingDays, setTrainingDays] = useState<number[]>(

@@ -70,7 +70,7 @@ export const PlanViewer: React.FC = () => {
         <p className="mt-6 text-sm font-semibold tracking-wider text-emerald-400 uppercase animate-pulse">
           Generating Secure Access Link...
         </p>
-        <p className="mt-1 text-xs text-zinc-500">Kinetic Secure Document Vault</p>
+        <p className="mt-1 text-xs text-zinc-500">MacroStack Secure Document Vault</p>
       </div>
     )
   }

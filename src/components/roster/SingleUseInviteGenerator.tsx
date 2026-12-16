@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
-import { Link2, Copy, Check, Plus, Key, XCircle } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Link2, Copy, Check, Plus, Key, XCircle, AlertTriangle } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import type { Tables } from '../../types/database'
 
@@ -7,16 +8,28 @@ type TrainerInvite = Tables<'trainer_invites'>
 
 interface SingleUseInviteGeneratorProps {
   trainerId?: string
+  occupiedSeats?: number
+  maxClients?: number
 }
 
-export const SingleUseInviteGenerator = ({ trainerId }: SingleUseInviteGeneratorProps) => {
+export const SingleUseInviteGenerator = ({
+  trainerId,
+  occupiedSeats: occupiedSeatsProp,
+  maxClients: maxClientsProp,
+}: SingleUseInviteGeneratorProps) => {
   const [invites, setInvites] = useState<TrainerInvite[]>([])
   const [copiedCode, setCopiedCode] = useState<string | null>(null)
   const [copiedType, setCopiedType] = useState<'code' | 'link' | null>(null)
   const [creating, setCreating] = useState(false)
+  const [fallbackOccupied, setFallbackOccupied] = useState<number>(0)
+  const [fallbackMax, setFallbackMax] = useState<number>(1)
+
+  const occupiedSeats = occupiedSeatsProp ?? fallbackOccupied
+  const maxClients = maxClientsProp ?? fallbackMax
+  const isAtCapacity = occupiedSeats >= maxClients
 
   useEffect(() => {
-    async function fetchInvites() {
+    async function fetchInvitesAndCapacity() {
       if (!trainerId) return
       try {
         const { data } = await supabase
@@ -27,15 +40,38 @@ export const SingleUseInviteGenerator = ({ trainerId }: SingleUseInviteGenerator
           .limit(6)
 
         if (data) setInvites(data)
+
+        if (occupiedSeatsProp === undefined || maxClientsProp === undefined) {
+          const [licRes, rosterRes] = await Promise.all([
+            supabase
+              .from('trainer_licenses')
+              .select('max_clients')
+              .eq('trainer_id', trainerId)
+              .maybeSingle(),
+            supabase
+              .from('profiles')
+              .select('id, client_state')
+              .eq('trainer_id', trainerId),
+          ])
+          if (maxClientsProp === undefined) {
+            setFallbackMax(licRes.data?.max_clients ?? 1)
+          }
+          if (occupiedSeatsProp === undefined && rosterRes.data) {
+            const count = rosterRes.data.filter(
+              (c) => (c.client_state || 'active') === 'active' || c.client_state === 'frozen'
+            ).length
+            setFallbackOccupied(count)
+          }
+        }
       } catch (err) {
         console.error('Fetch invites error:', err)
       }
     }
-    fetchInvites()
-  }, [trainerId])
+    fetchInvitesAndCapacity()
+  }, [trainerId, occupiedSeatsProp, maxClientsProp])
 
   const handleGenerate = async () => {
-    if (!trainerId) return
+    if (!trainerId || isAtCapacity) return
     setCreating(true)
     try {
       // Mathematically guaranteed unique invite token using crypto.randomUUID()
@@ -110,7 +146,18 @@ export const SingleUseInviteGenerator = ({ trainerId }: SingleUseInviteGenerator
             <Key className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-white">Single-Use Invite Link Dispatcher</h3>
+            <div className="flex items-center gap-2">
+              <h3 className="text-base font-semibold text-white">Single-Use Invite Link Dispatcher</h3>
+              <span
+                className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold border ${
+                  isAtCapacity
+                    ? 'border-rose-500/30 bg-rose-500/10 text-rose-400'
+                    : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+                }`}
+              >
+                {occupiedSeats} / {maxClients >= 9999 ? '∞' : maxClients} Seats
+              </span>
+            </div>
             <p className="text-xs text-zinc-400">
               Generate one-time onboarding links that automatically link new clients to this workspace
             </p>
@@ -119,13 +166,30 @@ export const SingleUseInviteGenerator = ({ trainerId }: SingleUseInviteGenerator
 
         <button
           onClick={handleGenerate}
-          disabled={creating}
-          className="flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-emerald-400 transition-colors disabled:opacity-50"
+          disabled={creating || isAtCapacity}
+          className="flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-emerald-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Plus className="h-3.5 w-3.5" />
-          <span>{creating ? 'Generating...' : 'Generate New Link'}</span>
+          <span>{creating ? 'Generating...' : isAtCapacity ? 'Seat Limit Reached' : 'Generate New Link'}</span>
         </button>
       </div>
+
+      {isAtCapacity && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
+            <span>
+              Your roster is at capacity ({occupiedSeats}/{maxClients} active or frozen seats occupied). Deactivate a client or upgrade seat capacity to invite more athletes.
+            </span>
+          </div>
+          <Link
+            to="/add-ons"
+            className="rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-bold text-zinc-950 hover:bg-amber-300 transition-colors shrink-0"
+          >
+            Upgrade Seat Capacity
+          </Link>
+        </div>
+      )}
 
       <div className="divide-y divide-zinc-800">
         {invites.length === 0 ? (

@@ -18,6 +18,7 @@ import { PlanViewer } from './pages/PlanViewer'
 import { PortalRedirect } from './pages/PortalRedirect'
 import { TrainerRoster } from './pages/TrainerRoster'
 import { ClientDeepDive } from './pages/ClientDeepDive'
+import { CoachMealTemplates } from './pages/CoachMealTemplates'
 import { AddonsMarketplace } from './pages/AddonsMarketplace'
 import { SuperAdminDashboard } from './pages/SuperAdminDashboard'
 import { SupportAndIdeasHub } from './pages/SupportAndIdeasHub'
@@ -103,6 +104,14 @@ const App: React.FC = () => {
               element={
                 <ProtectedRoute allowedRoles={['trainer']}>
                   <ClientDeepDive />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/meal-templates"
+              element={
+                <ProtectedRoute allowedRoles={['trainer']}>
+                  <CoachMealTemplates />
                 </ProtectedRoute>
               }
             />
