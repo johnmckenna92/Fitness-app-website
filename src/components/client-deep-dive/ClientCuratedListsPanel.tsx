@@ -1,6 +1,22 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { ListChecks, ShieldAlert } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
+
+interface DynamicFilterChain<T = unknown> extends PromiseLike<{ data: T[] | null; error: { message: string } | null }> {
+  eq: (col: string, val: unknown) => DynamicFilterChain<T>
+  order: (col: string, opts?: { ascending?: boolean }) => DynamicFilterChain<T>
+}
+
+interface DynamicDbClient {
+  from: (table: string) => {
+    select: <T = unknown>(cols: string) => DynamicFilterChain<T>
+    update: (row: Record<string, unknown>) => DynamicFilterChain
+    upsert: (row: Record<string, unknown>, opts?: { onConflict?: string }) => Promise<{ error: { message: string } | null }>
+    delete: () => DynamicFilterChain
+  }
+}
+
+const dynamicDb = supabase as unknown as DynamicDbClient
 
 interface TrainerList {
   id: string
@@ -25,40 +41,40 @@ export const ClientCuratedListsPanel = ({ clientId, trainerId }: ClientCuratedLi
   const [assignments, setAssignments] = useState<ClientAssignment[]>([])
   const [busyId, setBusyId] = useState<string | null>(null)
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     const [{ data: listData }, { data: assignData }] = await Promise.all([
-      (supabase as any)
+      dynamicDb
         .from('trainer_recipe_lists')
-        .select('id, name, base_category')
+        .select<TrainerList>('id, name, base_category')
         .eq('trainer_id', trainerId)
         .eq('is_active', true)
         .order('name'),
-      (supabase as any)
+      dynamicDb
         .from('client_assigned_lists')
-        .select('id, list_id, mode, is_active')
+        .select<ClientAssignment>('id, list_id, mode, is_active')
         .eq('client_id', clientId)
         .eq('trainer_id', trainerId)
         .eq('is_active', true),
     ])
-    setLists((listData || []) as TrainerList[])
-    setAssignments((assignData || []) as ClientAssignment[])
-  }
+    setLists(listData || [])
+    setAssignments(assignData || [])
+  }, [clientId, trainerId])
 
   useEffect(() => {
     if (clientId && trainerId) void loadData()
-  }, [clientId, trainerId])
+  }, [clientId, trainerId, loadData])
 
   const handleToggleAssign = async (listId: string, currentlyAssigned: boolean) => {
     setBusyId(listId)
     try {
       if (currentlyAssigned) {
-        await (supabase as any)
+        await dynamicDb
           .from('client_assigned_lists')
           .delete()
           .eq('client_id', clientId)
           .eq('list_id', listId)
       } else {
-        await (supabase as any).from('client_assigned_lists').upsert(
+        await dynamicDb.from('client_assigned_lists').upsert(
           {
             client_id: clientId,
             trainer_id: trainerId,
@@ -78,7 +94,7 @@ export const ClientCuratedListsPanel = ({ clientId, trainerId }: ClientCuratedLi
   const handleChangeMode = async (listId: string, mode: 'boost' | 'restrict') => {
     setBusyId(listId)
     try {
-      await (supabase as any)
+      await dynamicDb
         .from('client_assigned_lists')
         .update({ mode })
         .eq('client_id', clientId)
@@ -92,20 +108,20 @@ export const ClientCuratedListsPanel = ({ clientId, trainerId }: ClientCuratedLi
   const assignmentByList = new Map(assignments.map((a) => [a.list_id, a]))
 
   return (
-    <div className="space-y-3 border-t border-zinc-800 pt-4">
+    <div className="space-y-3 border-t border-hairline pt-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <ListChecks className="h-4 w-4 text-emerald-400" />
-          <h3 className="text-sm font-bold text-white">Curated Recipe Lists</h3>
+          <ListChecks className="h-4 w-4 text-accent-text" />
+          <h3 className="text-sm font-bold text-ink">Curated Recipe Lists</h3>
         </div>
-        <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400">
-          <ShieldAlert className="h-3.5 w-3.5 text-emerald-400" />
+        <span className="inline-flex items-center gap-1 text-[11px] text-ink-secondary">
+          <ShieldAlert className="h-3.5 w-3.5 text-accent-text" />
           Client allergens &amp; exclusions always take precedence
         </span>
       </div>
 
       {lists.length === 0 ? (
-        <p className="text-xs text-zinc-400">
+        <p className="text-xs text-ink-secondary">
           No curated recipe lists created yet. Create one under Manage Templates → Curated Recipe Lists.
         </p>
       ) : (
@@ -116,11 +132,11 @@ export const ClientCuratedListsPanel = ({ clientId, trainerId }: ClientCuratedLi
             return (
               <div
                 key={list.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline bg-surface-subtle p-3 text-xs"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold text-white">{list.name}</p>
-                  <p className="text-[11px] text-zinc-400">
+                  <p className="truncate font-semibold text-ink">{list.name}</p>
+                  <p className="text-[11px] text-ink-secondary">
                     {list.base_category ? `${list.base_category.toUpperCase()} scope` : 'All categories'}
                   </p>
                 </div>
@@ -130,7 +146,7 @@ export const ClientCuratedListsPanel = ({ clientId, trainerId }: ClientCuratedLi
                       disabled={isBusy}
                       value={assigned.mode}
                       onChange={(e) => void handleChangeMode(list.id, e.target.value as 'boost' | 'restrict')}
-                      className="rounded-lg border border-zinc-700 bg-zinc-900 px-2 py-1 text-[11px] font-semibold text-zinc-100"
+                      className="rounded-lg border border-input-border bg-input px-2 py-1 text-[11px] font-semibold text-ink"
                     >
                       <option value="boost">Boost</option>
                       <option value="restrict">Restrict</option>
@@ -140,10 +156,10 @@ export const ClientCuratedListsPanel = ({ clientId, trainerId }: ClientCuratedLi
                     type="button"
                     disabled={isBusy}
                     onClick={() => void handleToggleAssign(list.id, Boolean(assigned))}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${
+                    className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                       assigned
-                        ? 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-400'
-                        : 'border border-zinc-700 bg-zinc-900 text-zinc-300 hover:text-white'
+                        ? 'border border-accent-border bg-accent-soft text-accent-text'
+                        : 'border border-hairline bg-surface text-ink-secondary hover:text-ink'
                     }`}
                   >
                     {assigned ? 'Assigned' : 'Assign'}

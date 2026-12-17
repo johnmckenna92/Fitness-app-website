@@ -37,6 +37,8 @@ export const PrescribedPlanUpload: React.FC<PrescribedPlanUploadProps> = ({ clie
   const [isDragging, setIsDragging] = useState<boolean>(false)
   const [extractedData, setExtractedData] = useState<ExtractedData | null>(null)
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false)
+  const [planToDelete, setPlanToDelete] = useState<string | null>(null)
+  const [deletingPlan, setDeletingPlan] = useState<boolean>(false)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   const loadPlans = useCallback(async () => {
@@ -197,53 +199,56 @@ export const PrescribedPlanUpload: React.FC<PrescribedPlanUploadProps> = ({ clie
     window.open(`/viewer/pt-plan/${clientId}/${encodeURIComponent(fileName)}`, '_blank')
   }
 
-  const deletePlan = async (fileName: string) => {
-    if (!clientId) return
-    if (!confirm(`Are you sure you want to remove "${fileName}"?`)) return
+  const handleConfirmDeletePlan = async () => {
+    if (!clientId || !planToDelete) return
+    setDeletingPlan(true)
     try {
-      const { error: delErr } = await supabase.storage.from('pt-plans').remove([`${clientId}/${fileName}`])
+      const { error: delErr } = await supabase.storage.from('pt-plans').remove([`${clientId}/${planToDelete}`])
       if (delErr) throw delErr
-      setPlans((prev) => prev.filter((p) => p.name !== fileName))
+      setPlans((prev) => prev.filter((p) => p.name !== planToDelete))
+      setPlanToDelete(null)
     } catch (err) {
       console.error('Failed to remove plan:', err)
       setError('Failed to delete file from storage.')
+    } finally {
+      setDeletingPlan(false)
     }
   }
 
   return (
-    <div className="p-6 rounded-2xl bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 shadow-sm dark:shadow-none space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-200 dark:border-zinc-800">
+    <div className="p-6 rounded-xl bg-surface border border-hairline space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-hairline">
         <div>
-          <h2 className="text-lg font-bold text-zinc-900 dark:text-white flex items-center gap-2">
-            <FileUp className="w-5 h-5 text-emerald-500 dark:text-emerald-400" />
+          <h2 className="text-lg font-bold text-ink flex items-center gap-2">
+            <FileUp className="w-5 h-5 text-accent-text" />
             <span>Prescribed PT Plan</span>
           </h2>
-          <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
+          <p className="text-xs text-ink-secondary mt-0.5">
             Upload custom workout or nutritional plans (.pdf, image) stored directly in cloud storage for this athlete.
           </p>
         </div>
       </div>
 
       {error && (
-        <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2">
+        <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-500 text-xs flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {success && (
-        <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs flex items-center gap-2">
+        <div className="p-3 rounded-lg bg-accent-soft border border-accent-border text-accent-text text-xs flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{success}</span>
         </div>
       )}
 
       {scanning && (
-        <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-3 animate-pulse">
-          <Loader2 className="w-4 h-4 animate-spin text-emerald-600 dark:text-emerald-400 shrink-0" />
+        <div className="p-3.5 rounded-xl bg-accent-soft border border-accent-border text-accent-text text-xs flex items-center gap-3">
+          <Loader2 className="w-4 h-4 animate-spin text-accent-text shrink-0" />
           <div>
-            <p className="font-semibold text-emerald-700 dark:text-emerald-300">Scanning document for targets...</p>
-            <p className="text-zinc-600 dark:text-zinc-400 text-[11px]">MacroStack is analysing daily prescribed nutrition targets.</p>
+            <p className="font-semibold text-accent-text">Scanning document for targets...</p>
+            <p className="text-ink-secondary text-[11px]">MacroStack is analysing daily prescribed nutrition targets.</p>
           </div>
         </div>
       )}
@@ -254,12 +259,12 @@ export const PrescribedPlanUpload: React.FC<PrescribedPlanUploadProps> = ({ clie
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         onClick={() => !uploading && !scanning && fileInputRef.current?.click()}
-        className={`border-2 border-dashed rounded-xl p-8 text-center transition flex flex-col items-center justify-center gap-3 ${
+        className={`border-2 border-dashed rounded-xl p-8 text-center transition-colors flex flex-col items-center justify-center gap-3 ${
           uploading || scanning
-            ? 'cursor-wait border-zinc-300 dark:border-zinc-800 bg-zinc-100/50 dark:bg-zinc-950/20 opacity-80'
+            ? 'cursor-wait border-hairline bg-surface-subtle opacity-80'
             : isDragging
-            ? 'border-emerald-500 bg-emerald-500/10 cursor-pointer'
-            : 'border-zinc-300 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/40 hover:border-emerald-500/40 dark:hover:border-zinc-700 hover:bg-emerald-500/5 dark:hover:bg-zinc-900/50 cursor-pointer'
+            ? 'border-accent bg-accent-soft cursor-pointer'
+            : 'border-hairline bg-surface-subtle hover:border-accent-border hover:bg-accent-soft/50 cursor-pointer'
         }`}
       >
         <input
@@ -271,19 +276,19 @@ export const PrescribedPlanUpload: React.FC<PrescribedPlanUploadProps> = ({ clie
           disabled={uploading || scanning}
         />
 
-        <div className="w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+        <div className="w-12 h-12 rounded-full bg-accent-soft text-accent-text flex items-center justify-center">
           {uploading || scanning ? <Loader2 className="w-6 h-6 animate-spin" /> : <UploadCloud className="w-6 h-6" />}
         </div>
 
         <div>
-          <p className="text-sm font-semibold text-zinc-900 dark:text-white">
+          <p className="text-sm font-semibold text-ink">
             {scanning
               ? 'Scanning document for targets...'
               : uploading
               ? 'Uploading plan to storage...'
               : 'Click to upload or drag & drop PT plan'}
           </p>
-          <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
+          <p className="text-xs text-ink-secondary mt-1">
             Accepts PDF documents and images (PDF, PNG, JPG, WEBP up to 20MB)
           </p>
         </div>
@@ -291,7 +296,7 @@ export const PrescribedPlanUpload: React.FC<PrescribedPlanUploadProps> = ({ clie
         <button
           type="button"
           disabled={uploading || scanning}
-          className="px-4 py-2 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-transparent transition disabled:opacity-50"
+          className="px-4 py-2 rounded-lg bg-surface hover:bg-surface-subtle text-xs font-semibold text-ink border border-hairline transition-colors disabled:opacity-50"
         >
           {scanning ? 'Scanning...' : uploading ? 'Processing...' : 'Browse Local Files'}
         </button>
@@ -299,8 +304,8 @@ export const PrescribedPlanUpload: React.FC<PrescribedPlanUploadProps> = ({ clie
 
       {/* Uploaded Plans List */}
       <div>
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3">
-          Active Client Plans ({plans.length})
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-secondary mb-3">
+          Active Client Plans (<span className="tabular-nums">{plans.length}</span>)
         </h3>
 
         {loading ? (
@@ -309,7 +314,7 @@ export const PrescribedPlanUpload: React.FC<PrescribedPlanUploadProps> = ({ clie
             <Skeleton className="h-12 w-full rounded-lg" />
           </div>
         ) : plans.length === 0 ? (
-          <div className="text-center py-6 border border-zinc-200 dark:border-zinc-800/80 rounded-xl bg-zinc-50 dark:bg-zinc-950/20 text-xs text-zinc-500">
+          <div className="text-center py-6 border border-hairline rounded-xl bg-surface-subtle text-xs text-ink-muted">
             No prescribed training or nutrition plans uploaded yet.
           </div>
         ) : (
@@ -319,17 +324,17 @@ export const PrescribedPlanUpload: React.FC<PrescribedPlanUploadProps> = ({ clie
               return (
                 <div
                   key={p.name}
-                  className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3 group hover:border-zinc-300 dark:hover:border-zinc-700 transition"
+                  className="p-3.5 rounded-xl bg-surface-subtle border border-hairline flex items-center justify-between gap-3 group hover:border-strong transition-colors"
                 >
                   <div className="flex items-center gap-3 overflow-hidden">
-                    <div className="w-9 h-9 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center shrink-0 text-emerald-600 dark:text-emerald-400">
+                    <div className="w-9 h-9 rounded-lg bg-surface border border-hairline flex items-center justify-center shrink-0 text-accent-text">
                       {isPdf ? <FileText className="w-5 h-5" /> : <ImageIcon className="w-5 h-5" />}
                     </div>
                     <div className="truncate">
-                      <p className="text-xs font-medium text-zinc-900 dark:text-white truncate" title={p.name}>
+                      <p className="text-xs font-medium text-ink truncate" title={p.name}>
                         {p.name.replace(/^\d+_/, '')}
                       </p>
-                      <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono">
+                      <p className="text-[10px] text-ink-secondary font-mono tabular-nums">
                         {p.created_at ? new Date(p.created_at).toLocaleDateString('en-GB') : 'Ready'}
                         {p.size ? ` • ${Math.round(p.size / 1024)} KB` : ''}
                       </p>
@@ -341,15 +346,15 @@ export const PrescribedPlanUpload: React.FC<PrescribedPlanUploadProps> = ({ clie
                       type="button"
                       onClick={() => handleViewPlan(p.name)}
                       title="View / Download"
-                      className="p-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition"
+                      className="p-1.5 rounded-lg text-ink-secondary hover:text-accent-text hover:bg-surface transition-colors"
                     >
                       <ExternalLink className="w-4 h-4" />
                     </button>
                     <button
                       type="button"
-                      onClick={() => deletePlan(p.name)}
+                      onClick={() => setPlanToDelete(p.name)}
                       title="Delete Plan"
-                      className="p-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-rose-500 dark:hover:text-rose-400 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition"
+                      className="p-1.5 rounded-lg text-ink-secondary hover:text-rose-500 hover:bg-surface transition-colors"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -360,6 +365,36 @@ export const PrescribedPlanUpload: React.FC<PrescribedPlanUploadProps> = ({ clie
           </div>
         )}
       </div>
+
+      {/* Delete Plan Confirmation Modal */}
+      {planToDelete && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-xl border border-hairline bg-surface p-6 space-y-4">
+            <h3 className="text-sm font-bold text-ink">Remove Prescribed Plan</h3>
+            <p className="text-xs text-ink-secondary">
+              Are you sure you want to remove &ldquo;{planToDelete.replace(/^\d+_/, '')}&rdquo; from this client&apos;s storage?
+            </p>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setPlanToDelete(null)}
+                disabled={deletingPlan}
+                className="px-4 py-2 rounded-lg border border-hairline text-xs font-semibold text-ink-secondary hover:bg-surface-subtle transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleConfirmDeletePlan()}
+                disabled={deletingPlan}
+                className="px-4 py-2 rounded-lg bg-rose-500 hover:bg-rose-600 text-xs font-semibold text-white disabled:opacity-50 transition-colors"
+              >
+                {deletingPlan ? 'Removing...' : 'Remove'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Extracted Targets Confirmation Modal */}
       <ScanConfirmationModal

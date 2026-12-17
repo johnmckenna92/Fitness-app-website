@@ -25,8 +25,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   if (sessionStorage.getItem('macrostack_checkout_intent')) {
     console.warn('[ProtectedRoute] Stand down: pending macrostack_checkout_intent detected in sessionStorage.')
     return (
-      <div className="min-h-screen bg-zinc-950 flex flex-col items-center justify-center text-zinc-400">
-        <Loader2 className="w-8 h-8 animate-spin text-emerald-400 mb-4" />
+      <div className="min-h-screen bg-canvas flex flex-col items-center justify-center text-ink-secondary">
+        <Loader2 className="w-8 h-8 animate-spin text-accent-text mb-4" />
         <p className="text-sm font-medium tracking-wide">Securing checkout handoff...</p>
       </div>
     )
@@ -34,8 +34,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-zinc-950 flex flex-col items-center justify-center text-zinc-400">
-        <Loader2 className="w-8 h-8 animate-spin text-brand-500 mb-4" />
+      <div className="min-h-screen bg-canvas flex flex-col items-center justify-center text-ink-secondary">
+        <Loader2 className="w-8 h-8 animate-spin text-accent-text mb-4" />
         <p className="text-sm font-medium tracking-wide">Authenticating session...</p>
       </div>
     )

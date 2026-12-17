@@ -8,6 +8,22 @@ export default {
   theme: {
     extend: {
       colors: {
+        canvas: 'rgb(var(--bg-canvas) / <alpha-value>)',
+        surface: 'rgb(var(--bg-surface) / <alpha-value>)',
+        'surface-subtle': 'rgb(var(--bg-surface-subtle) / <alpha-value>)',
+        hairline: 'rgb(var(--border-hairline) / <alpha-value>)',
+        strong: 'rgb(var(--border-strong) / <alpha-value>)',
+        ink: 'rgb(var(--text-ink) / <alpha-value>)',
+        'ink-secondary': 'rgb(var(--text-ink-secondary) / <alpha-value>)',
+        'ink-muted': 'rgb(var(--text-ink-muted) / <alpha-value>)',
+        accent: 'rgb(var(--accent-primary) / <alpha-value>)',
+        'accent-hover': 'rgb(var(--accent-hover) / <alpha-value>)',
+        'accent-text': 'rgb(var(--accent-text) / <alpha-value>)',
+        'on-accent': 'rgb(var(--on-accent) / <alpha-value>)',
+        'accent-soft': 'rgb(var(--accent-primary) / var(--accent-soft-alpha))',
+        'accent-border': 'rgb(var(--accent-primary) / var(--accent-border-alpha))',
+        input: 'rgb(var(--input-bg) / <alpha-value>)',
+        'input-border': 'rgb(var(--input-border) / <alpha-value>)',
         brand: {
           50: '#ecfdf5',
           100: '#d1fae5',

@@ -3,17 +3,78 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    color-scheme: light dark;
+  :root,
+  [data-theme='light'] {
+    color-scheme: light;
+    --bg-canvas: 248 250 252;
+    --bg-surface: 255 255 255;
+    --bg-surface-subtle: 241 245 249;
+    --border-hairline: 226 232 240;
+    --border-strong: 203 213 225;
+    --text-ink: 15 23 42;
+    --text-ink-secondary: 71 85 105;
+    --text-ink-muted: 100 116 139;
+    --accent-primary: 5 150 105;
+    --accent-hover: 4 120 87;
+    --accent-text: 4 120 87;
+    --on-accent: 255 255 255;
+    --input-bg: 255 255 255;
+    --input-border: 212 212 216;
+    --accent-soft-alpha: 0.10;
+    --accent-border-alpha: 0.30;
   }
-  
+
+  [data-theme='obsidian-dark'] {
+    color-scheme: dark;
+    --bg-canvas: 10 10 10;
+    --bg-surface: 23 23 23;
+    --bg-surface-subtle: 38 38 38;
+    --border-hairline: 38 38 38;
+    --border-strong: 64 64 64;
+    --text-ink: 248 250 252;
+    --text-ink-secondary: 163 163 163;
+    --text-ink-muted: 115 115 115;
+    --accent-primary: 16 185 129;
+    --accent-hover: 5 150 105;
+    --accent-text: 52 211 153;
+    --on-accent: 10 10 10;
+    --input-bg: 24 24 27;
+    --input-border: 39 39 42;
+    --accent-soft-alpha: 0.12;
+    --accent-border-alpha: 0.35;
+  }
+
+  [data-theme='high-contrast'] {
+    color-scheme: dark;
+    --bg-canvas: 0 0 0;
+    --bg-surface: 10 10 10;
+    --bg-surface-subtle: 20 20 20;
+    --border-hairline: 212 212 212;
+    --border-strong: 255 255 255;
+    --text-ink: 255 255 255;
+    --text-ink-secondary: 229 229 229;
+    --text-ink-muted: 212 212 212;
+    --accent-primary: 52 211 153;
+    --accent-hover: 110 231 183;
+    --accent-text: 52 211 153;
+    --on-accent: 0 0 0;
+    --input-bg: 10 10 10;
+    --input-border: 255 255 255;
+    --accent-soft-alpha: 0.16;
+    --accent-border-alpha: 1;
+  }
+
   html {
     scroll-behavior: smooth;
   }
 
   body {
-    @apply bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 antialiased min-h-screen selection:bg-brand-500/30 selection:text-brand-300;
+    @apply bg-canvas text-ink antialiased min-h-screen selection:bg-accent/25 selection:text-accent-text;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
   }
 }
 

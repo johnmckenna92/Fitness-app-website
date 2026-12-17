@@ -32,7 +32,8 @@ export const TelemetryLineGraph = ({ clientIds = [] }: TelemetryLineGraphProps) 
 
   useEffect(() => {
     async function fetchTelemetry() {
-      if (!clientIds || clientIds.length === 0) {
+      const ids = clientIdsKey ? clientIdsKey.split(',').filter(Boolean) : []
+      if (ids.length === 0) {
         setData([])
         return
       }
@@ -43,7 +44,7 @@ export const TelemetryLineGraph = ({ clientIds = [] }: TelemetryLineGraphProps) 
         const { data: logs, error } = await supabase
           .from('daily_logs')
           .select('calories, protein, logged_at')
-          .in('user_id', clientIds)
+          .in('user_id', ids)
           .gte('logged_at', sevenDaysAgo)
           .order('logged_at', { ascending: true })
 
@@ -85,15 +86,15 @@ export const TelemetryLineGraph = ({ clientIds = [] }: TelemetryLineGraphProps) 
   }, [clientIdsKey])
 
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 backdrop-blur">
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-zinc-800">
+    <div className="rounded-xl border border-hairline bg-surface p-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-hairline">
         <div className="flex items-center space-x-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent-text border border-accent-border">
             <Activity className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-white">Roster Telemetry Multi-Stream</h3>
-            <p className="text-xs text-zinc-400">7-Day macro adherence and health telemetry trends</p>
+            <h3 className="text-sm font-semibold text-ink">Roster Telemetry Multi-Stream</h3>
+            <p className="text-xs text-ink-secondary">7-day macro consistency and on-track trends</p>
           </div>
         </div>
 
@@ -103,8 +104,8 @@ export const TelemetryLineGraph = ({ clientIds = [] }: TelemetryLineGraphProps) 
             onClick={() => setShowCalories(!showCalories)}
             className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition-colors border ${
               showCalories
-                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                : 'border-zinc-800 bg-zinc-900 text-zinc-500 line-through'
+                ? 'border-accent-border bg-accent-soft text-accent-text'
+                : 'border-hairline bg-surface-subtle text-ink-muted line-through'
             }`}
           >
             <Eye className="h-3 w-3" />
@@ -114,8 +115,8 @@ export const TelemetryLineGraph = ({ clientIds = [] }: TelemetryLineGraphProps) 
             onClick={() => setShowProtein(!showProtein)}
             className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition-colors border ${
               showProtein
-                ? 'border-sky-500/40 bg-sky-500/10 text-sky-300'
-                : 'border-zinc-800 bg-zinc-900 text-zinc-500 line-through'
+                ? 'border-sky-500/40 bg-sky-500/10 text-sky-500'
+                : 'border-hairline bg-surface-subtle text-ink-muted line-through'
             }`}
           >
             <Eye className="h-3 w-3" />
@@ -125,12 +126,12 @@ export const TelemetryLineGraph = ({ clientIds = [] }: TelemetryLineGraphProps) 
       </div>
 
       {loading ? (
-        <div className="mt-6 h-64 w-full rounded-xl bg-zinc-950/40 border border-zinc-800/80 animate-pulse" />
+        <div className="mt-6 h-64 w-full rounded-xl bg-surface-subtle border border-hairline animate-pulse" />
       ) : data.length === 0 ? (
-        <div className="mt-6 flex flex-col items-center justify-center h-64 rounded-xl border border-zinc-800/80 bg-zinc-950/40 p-6 text-center">
-          <BarChart2 className="h-8 w-8 text-zinc-600 mb-2" />
-          <p className="text-sm font-medium text-zinc-300">No telemetry data available yet</p>
-          <p className="text-xs text-zinc-500 mt-1 max-w-sm">
+        <div className="mt-6 flex flex-col items-center justify-center h-64 rounded-xl border border-hairline bg-surface-subtle p-6 text-center">
+          <BarChart2 className="h-8 w-8 text-ink-muted mb-2" />
+          <p className="text-sm font-medium text-ink">No telemetry data available yet</p>
+          <p className="text-xs text-ink-secondary mt-1 max-w-sm">
             Live telemetry multi-streams will automatically graph here as active athletes record their daily meals and nutrition.
           </p>
         </div>
@@ -138,27 +139,27 @@ export const TelemetryLineGraph = ({ clientIds = [] }: TelemetryLineGraphProps) 
         <div className="mt-6 h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#27272a" />
-              <XAxis dataKey="day" stroke="#71717a" tick={{ fill: '#a1a1aa', fontSize: 12 }} />
-              <YAxis stroke="#71717a" tick={{ fill: '#a1a1aa', fontSize: 12 }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--border-hairline))" />
+              <XAxis dataKey="day" stroke="rgb(var(--text-ink-muted))" tick={{ fill: 'rgb(var(--text-ink-secondary))', fontSize: 12 }} />
+              <YAxis stroke="rgb(var(--text-ink-muted))" tick={{ fill: 'rgb(var(--text-ink-secondary))', fontSize: 12 }} />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#18181b',
-                  borderColor: '#27272a',
+                  backgroundColor: 'rgb(var(--bg-surface))',
+                  borderColor: 'rgb(var(--border-hairline))',
                   borderRadius: '0.75rem',
-                  color: '#fff',
+                  color: 'rgb(var(--text-ink))',
                   fontSize: '12px',
                 }}
               />
-              <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '10px' }} />
+              <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '10px', color: 'rgb(var(--text-ink-secondary))' }} />
               {showCalories && (
                 <Line
                   type="monotone"
                   dataKey="calories"
                   name="Calories (kcal)"
-                  stroke="#10b981"
+                  stroke="rgb(var(--accent-primary))"
                   strokeWidth={2}
-                  dot={{ fill: '#10b981', r: 4 }}
+                  dot={{ fill: 'rgb(var(--accent-primary))', r: 4 }}
                 />
               )}
               {showProtein && (

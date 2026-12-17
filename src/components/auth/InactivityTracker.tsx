@@ -32,27 +32,27 @@ export const InactivityTracker: React.FC = () => {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/80 backdrop-blur-sm animate-fade-in">
-      <div className="w-full max-w-md p-6 bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl text-zinc-100 flex flex-col gap-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
+      <div className="w-full max-w-md p-6 bg-surface border border-hairline rounded-2xl text-ink flex flex-col gap-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-500 flex items-center justify-center shrink-0">
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-semibold text-base text-white">Session Inactivity Warning</h3>
-            <p className="text-xs text-zinc-400">Security timeout in progress</p>
+            <h3 className="font-semibold text-base text-ink">Session Inactivity Warning</h3>
+            <p className="text-xs text-ink-secondary">Security timeout in progress</p>
           </div>
         </div>
 
-        <p className="text-sm text-zinc-300 leading-relaxed">
-          Your session will expire in <span className="font-semibold text-amber-400">2 minutes</span> due to inactivity. To safeguard confidential client data, you will be automatically signed out.
+        <p className="text-sm text-ink-secondary leading-relaxed">
+          Your session will expire in <span className="font-semibold text-amber-500 tabular-nums">2 minutes</span> due to inactivity. To safeguard confidential client data, you will be automatically signed out.
         </p>
 
         <div className="pt-2 flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={resetTimer}
-            className="w-full sm:w-auto px-4 py-2 text-xs font-semibold rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 flex items-center justify-center gap-1.5 transition shadow-sm"
+            className="w-full sm:w-auto px-4 py-2 text-xs font-semibold rounded-lg bg-accent hover:bg-accent-hover text-on-accent flex items-center justify-center gap-1.5 transition-colors"
           >
             <Clock className="w-4 h-4" />
             Keep Me Signed In

@@ -1,6 +1,6 @@
 import { supabase } from '../lib/supabase'
 
-export type OpsTestTier = 'free' | 'pro' | 'athlete'
+export type OpsTestTier = 'free' | 'pro'
 export type OpsPushRoute =
   | '/weekly-report'
   | '/monthly-review'
@@ -40,6 +40,9 @@ export interface MonthlyReviewRecord {
 
 export interface TriggerMonthlyReviewResult {
   unlocked: boolean
+  status?: string
+  release_date?: string
+  days_until_release?: number
   days_logged: number
   month_start_date: string
   review: MonthlyReviewRecord | null
@@ -48,6 +51,9 @@ export interface TriggerMonthlyReviewResult {
 
 export interface SeedMonthlyReviewQaResult {
   unlocked: boolean
+  status?: string
+  release_date?: string
+  days_until_release?: number
   days_logged: number
   month_start_date: string
   seeded_daily_logs: number

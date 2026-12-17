@@ -316,15 +316,15 @@ export const ClientCoachHubPanel: React.FC<ClientCoachHubPanelProps> = ({
 
   if (isDeactivated) {
     return (
-      <section className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6">
+      <section className="rounded-xl border border-hairline bg-surface p-6">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h2 className="text-lg font-bold text-white">Coach Hub</h2>
-            <p className="text-xs text-zinc-400 mt-1">
+            <h2 className="text-lg font-bold text-ink">Coach Hub</h2>
+            <p className="text-xs text-ink-secondary mt-1">
               This client link is deactivated. Document sharing and Q&amp;A are read-only while unlinked.
             </p>
           </div>
-          <span className="rounded-full border border-zinc-700 bg-zinc-800 px-3 py-1 text-xs font-semibold text-zinc-400">
+          <span className="rounded-full border border-hairline bg-surface-subtle px-3 py-1 text-xs font-semibold text-ink-secondary">
             Archived
           </span>
         </div>
@@ -333,30 +333,30 @@ export const ClientCoachHubPanel: React.FC<ClientCoachHubPanelProps> = ({
   }
 
   return (
-    <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-4">
+    <section className="rounded-xl border border-hairline bg-surface p-6 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-4">
         <div>
-          <h2 className="text-lg font-bold text-white">Coach Hub</h2>
-          <p className="text-xs text-zinc-400 mt-0.5">
+          <h2 className="text-lg font-bold text-ink">Coach Hub</h2>
+          <p className="text-xs text-ink-secondary mt-0.5">
             Share plans, guides, and direct async Q&amp;A with {client.full_name || 'your client'}.
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl bg-zinc-950 p-1 border border-zinc-800">
+        <div className="inline-flex rounded-xl bg-surface-subtle p-1 border border-hairline">
           <button
             type="button"
             onClick={() => setActiveTab('documents')}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
               activeTab === 'documents'
-                ? 'bg-emerald-500 text-zinc-950'
-                : 'text-zinc-400 hover:text-zinc-200'
+                ? 'bg-accent text-on-accent'
+                : 'text-ink-secondary hover:text-ink'
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
             <span>Client Documents</span>
             {documents.length > 0 && (
-              <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-                activeTab === 'documents' ? 'bg-zinc-950/20 text-zinc-950' : 'bg-zinc-800 text-zinc-300'
+              <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${
+                activeTab === 'documents' ? 'bg-black/15 text-on-accent' : 'bg-surface text-ink-secondary border border-hairline'
               }`}>
                 {documents.length}
               </span>
@@ -366,16 +366,16 @@ export const ClientCoachHubPanel: React.FC<ClientCoachHubPanelProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('qa')}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
               activeTab === 'qa'
-                ? 'bg-emerald-500 text-zinc-950'
-                : 'text-zinc-400 hover:text-zinc-200'
+                ? 'bg-accent text-on-accent'
+                : 'text-ink-secondary hover:text-ink'
             }`}
           >
             <MessageSquare className="w-3.5 h-3.5" />
             <span>Client Q&amp;A</span>
             {unreadClientQuestions > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500 text-white">
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums bg-rose-500 text-white">
                 {unreadClientQuestions}
               </span>
             )}
@@ -387,11 +387,11 @@ export const ClientCoachHubPanel: React.FC<ClientCoachHubPanelProps> = ({
         <div className="space-y-6">
           <form
             onSubmit={handleUploadDocument}
-            className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-4 space-y-4"
+            className="rounded-xl border border-hairline bg-surface-subtle p-4 space-y-4"
           >
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1">
+                <label className="block text-xs font-semibold text-ink-secondary mb-1">
                   Document Title
                 </label>
                 <input
@@ -400,18 +400,18 @@ export const ClientCoachHubPanel: React.FC<ClientCoachHubPanelProps> = ({
                   value={docTitle}
                   onChange={(e) => setDocTitle(e.target.value)}
                   placeholder="e.g. Phase 2 Training Block"
-                  className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 text-xs text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3 py-2 rounded-lg bg-input border border-input-border text-xs text-ink focus:outline-none focus:border-accent"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1">
+                <label className="block text-xs font-semibold text-ink-secondary mb-1">
                   Category
                 </label>
                 <select
                   value={docCategory}
                   onChange={(e) => setDocCategory(e.target.value as CoachDocument['category'])}
-                  className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 text-xs text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3 py-2 rounded-lg bg-input border border-input-border text-xs text-ink focus:outline-none focus:border-accent"
                 >
                   {CATEGORY_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -422,7 +422,7 @@ export const ClientCoachHubPanel: React.FC<ClientCoachHubPanelProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1">
+                <label className="block text-xs font-semibold text-ink-secondary mb-1">
                   File (PDF, JPG, PNG, WebP · max 10 MB)
                 </label>
                 <input
@@ -430,13 +430,13 @@ export const ClientCoachHubPanel: React.FC<ClientCoachHubPanelProps> = ({
                   type="file"
                   accept="application/pdf,image/jpeg,image/png,image/webp"
                   onChange={handleFileChange}
-                  className="w-full text-xs text-zinc-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-zinc-200 hover:file:bg-zinc-700"
+                  className="w-full text-xs text-ink-secondary file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-hairline file:text-xs file:font-semibold file:bg-surface file:text-ink hover:file:bg-surface-subtle"
                 />
               </div>
             </div>
 
             {docError && (
-              <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-400">
+              <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-500">
                 {docError}
               </div>
             )}
@@ -445,7 +445,7 @@ export const ClientCoachHubPanel: React.FC<ClientCoachHubPanelProps> = ({
               <button
                 type="submit"
                 disabled={uploadingDoc || !selectedFile}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold transition disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-accent hover:bg-accent-hover text-on-accent text-xs font-semibold transition-colors disabled:opacity-50"
               >
                 {uploadingDoc ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
                 <span>{uploadingDoc ? 'Uploading...' : 'Upload & Notify Client'}</span>
@@ -454,28 +454,28 @@ export const ClientCoachHubPanel: React.FC<ClientCoachHubPanelProps> = ({
           </form>
 
           {loadingDocs ? (
-            <div className="h-24 rounded-xl bg-zinc-950/50 animate-pulse" />
+            <div className="h-24 rounded-xl bg-surface-subtle border border-hairline animate-pulse" />
           ) : documents.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-zinc-800 p-8 text-center text-xs text-zinc-500">
+            <div className="rounded-xl border border-dashed border-hairline p-8 text-center text-xs text-ink-muted">
               No documents shared with this client yet.
             </div>
           ) : (
-            <div className="divide-y divide-zinc-800 rounded-xl border border-zinc-800 bg-zinc-950/40">
+            <div className="divide-y divide-hairline rounded-xl border border-hairline bg-surface-subtle">
               {documents.map((doc) => {
                 const isPdf = doc.mime_type === 'application/pdf'
                 return (
                   <div key={doc.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 rounded-lg bg-accent-soft border border-accent-border flex items-center justify-center shrink-0">
                         {isPdf ? (
-                          <FileText className="w-4 h-4 text-emerald-400" />
+                          <FileText className="w-4 h-4 text-accent-text" />
                         ) : (
-                          <ImageIcon className="w-4 h-4 text-emerald-400" />
+                          <ImageIcon className="w-4 h-4 text-accent-text" />
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-white truncate">{doc.title}</p>
-                        <p className="text-[11px] text-zinc-400">
+                        <p className="text-sm font-semibold text-ink truncate">{doc.title}</p>
+                        <p className="text-[11px] tabular-nums text-ink-secondary">
                           {CATEGORY_LABEL_MAP[doc.category]} · {formatBytes(doc.file_size_bytes)} ·{' '}
                           {new Date(doc.created_at).toLocaleDateString('en-GB', {
                             day: 'numeric',
@@ -490,7 +490,7 @@ export const ClientCoachHubPanel: React.FC<ClientCoachHubPanelProps> = ({
                       <button
                         type="button"
                         onClick={() => void handlePreviewDocument(doc)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200 transition"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface border border-hairline hover:border-strong text-xs font-semibold text-ink transition-colors"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         <span>Preview</span>
@@ -498,7 +498,7 @@ export const ClientCoachHubPanel: React.FC<ClientCoachHubPanelProps> = ({
                       <button
                         type="button"
                         onClick={() => setDocToDelete(doc)}
-                        className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition"
+                        className="p-1.5 rounded-lg text-ink-secondary hover:text-rose-500 hover:bg-rose-500/10 transition-colors"
                         title="Delete document"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -512,11 +512,11 @@ export const ClientCoachHubPanel: React.FC<ClientCoachHubPanelProps> = ({
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 max-h-96 overflow-y-auto space-y-3">
+          <div className="rounded-xl border border-hairline bg-surface-subtle p-4 max-h-96 overflow-y-auto space-y-3">
             {loadingQa ? (
-              <div className="h-24 rounded-lg bg-zinc-900/50 animate-pulse" />
+              <div className="h-24 rounded-lg bg-surface border border-hairline animate-pulse" />
             ) : messages.length === 0 ? (
-              <p className="text-xs text-zinc-500 text-center py-6">
+              <p className="text-xs text-ink-muted text-center py-6">
                 No questions or replies yet. Start the thread below.
               </p>
             ) : (
@@ -528,16 +528,16 @@ export const ClientCoachHubPanel: React.FC<ClientCoachHubPanelProps> = ({
                     className={`flex flex-col ${isTrainer ? 'items-end' : 'items-start'}`}
                   >
                     <div
-                      className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed ${
+                      className={`max-w-[85%] rounded-xl px-4 py-2.5 text-xs leading-relaxed ${
                         isTrainer
-                          ? 'bg-emerald-500/15 border border-emerald-500/30 text-zinc-100'
-                          : 'bg-zinc-900 border border-zinc-800 text-zinc-200'
+                          ? 'bg-accent-soft border border-accent-border text-ink'
+                          : 'bg-surface border border-hairline text-ink'
                       }`}
                     >
-                      <div className="flex items-center gap-2 mb-1 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                      <div className="flex items-center gap-2 mb-1 text-[10px] font-bold uppercase tracking-wider text-ink-secondary">
                         <span>{isTrainer ? 'You (Coach)' : client.full_name || 'Client'}</span>
                         <span>·</span>
-                        <span>
+                        <span className="tabular-nums">
                           {new Date(msg.created_at).toLocaleString('en-GB', {
                             day: 'numeric',
                             month: 'short',
@@ -554,7 +554,7 @@ export const ClientCoachHubPanel: React.FC<ClientCoachHubPanelProps> = ({
             )}
           </div>
           {qaError && (
-            <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-400">
+            <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-500">
               {qaError}
             </div>
           )}
@@ -566,14 +566,14 @@ export const ClientCoachHubPanel: React.FC<ClientCoachHubPanelProps> = ({
               value={replyBody}
               onChange={(e) => setReplyBody(e.target.value)}
               placeholder="Write a clear, helpful reply..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-emerald-500 leading-relaxed"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-input border border-input-border text-xs text-ink focus:outline-none focus:border-accent leading-relaxed"
             />
             <div className="flex items-center justify-between">
-              <span className="text-[11px] text-zinc-500">{replyBody.length}/2000</span>
+              <span className="text-[11px] tabular-nums text-ink-muted">{replyBody.length}/2000</span>
               <button
                 type="submit"
                 disabled={sendingReply || !replyBody.trim()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold transition disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent hover:bg-accent-hover text-on-accent text-xs font-semibold transition-colors disabled:opacity-50"
               >
                 {sendingReply ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                 <span>{sendingReply ? 'Sending...' : 'Send Reply'}</span>
@@ -584,24 +584,24 @@ export const ClientCoachHubPanel: React.FC<ClientCoachHubPanelProps> = ({
       )}
 
       {previewDoc && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-          <div className="w-full max-w-4xl h-[85vh] rounded-2xl border border-zinc-800 bg-zinc-950 flex flex-col overflow-hidden">
-            <div className="h-12 px-4 border-b border-zinc-800 flex items-center justify-between">
-              <span className="text-xs font-semibold text-white truncate">{previewDoc.title}</span>
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+          <div className="w-full max-w-4xl h-[85vh] rounded-xl border border-hairline bg-surface flex flex-col overflow-hidden">
+            <div className="h-12 px-4 border-b border-hairline flex items-center justify-between">
+              <span className="text-xs font-semibold text-ink truncate">{previewDoc.title}</span>
               <button
                 type="button"
                 onClick={() => {
                   setPreviewDoc(null)
                   setPreviewUrl(null)
                 }}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800"
+                className="p-1.5 rounded-lg text-ink-secondary hover:text-ink hover:bg-surface-subtle transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="flex-1 bg-zinc-950 flex items-center justify-center overflow-auto p-2">
+            <div className="flex-1 bg-canvas flex items-center justify-center overflow-auto p-2">
               {loadingPreview || !previewUrl ? (
-                <Loader2 className="w-8 h-8 text-emerald-500 animate-spin" />
+                <Loader2 className="w-8 h-8 text-accent-text animate-spin" />
               ) : previewDoc.mime_type === 'application/pdf' ? (
                 <iframe src={previewUrl} title={previewDoc.title} className="w-full h-full border-0 rounded-lg" />
               ) : (
@@ -613,15 +613,15 @@ export const ClientCoachHubPanel: React.FC<ClientCoachHubPanelProps> = ({
       )}
 
       {docToDelete && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900 p-6 space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-xl border border-hairline bg-surface p-6 space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-rose-500/15 border border-rose-500/30 flex items-center justify-center shrink-0">
-                <AlertTriangle className="w-5 h-5 text-rose-400" />
+                <AlertTriangle className="w-5 h-5 text-rose-500" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-white">Delete Document</h3>
-                <p className="text-xs text-zinc-400 mt-0.5">
+                <h3 className="text-sm font-bold text-ink">Delete Document</h3>
+                <p className="text-xs text-ink-secondary mt-0.5">
                   Remove &ldquo;{docToDelete.title}&rdquo; from this client&apos;s Coach Hub?
                 </p>
               </div>
@@ -631,7 +631,7 @@ export const ClientCoachHubPanel: React.FC<ClientCoachHubPanelProps> = ({
                 type="button"
                 onClick={() => setDocToDelete(null)}
                 disabled={deletingDoc}
-                className="px-4 py-2 rounded-lg border border-zinc-700 text-xs font-semibold text-zinc-300 hover:bg-zinc-800"
+                className="px-4 py-2 rounded-lg border border-hairline text-xs font-semibold text-ink-secondary hover:bg-surface-subtle transition-colors"
               >
                 Cancel
               </button>
@@ -639,7 +639,7 @@ export const ClientCoachHubPanel: React.FC<ClientCoachHubPanelProps> = ({
                 type="button"
                 onClick={() => void handleConfirmDeleteDocument()}
                 disabled={deletingDoc}
-                className="px-4 py-2 rounded-lg bg-rose-500 hover:bg-rose-400 text-xs font-bold text-white disabled:opacity-50"
+                className="px-4 py-2 rounded-lg bg-rose-500 hover:bg-rose-600 text-xs font-semibold text-white disabled:opacity-50 transition-colors"
               >
                 {deletingDoc ? 'Deleting...' : 'Delete'}
               </button>

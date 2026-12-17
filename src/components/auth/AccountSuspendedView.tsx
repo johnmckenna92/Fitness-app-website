@@ -17,27 +17,27 @@ export const AccountSuspendedView: React.FC = () => {
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-zinc-950 flex items-center justify-center px-4">
-      <div className="max-w-md w-full rounded-2xl border border-zinc-800 bg-zinc-900 p-8 text-center space-y-5 shadow-2xl">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-500">
+    <div className="fixed inset-0 z-50 bg-canvas flex items-center justify-center px-4 text-ink">
+      <div className="max-w-md w-full rounded-2xl border border-hairline bg-surface p-8 text-center space-y-5">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-accent-soft border border-accent-border text-accent-text">
           <ShieldAlert className="h-6 w-6" />
         </div>
 
         <div className="space-y-2">
-          <h1 className="text-xl font-bold text-white tracking-tight">
+          <h1 className="text-xl font-bold text-ink tracking-tight">
             Account Suspended
           </h1>
-          <p className="text-xs leading-relaxed text-zinc-400">
+          <p className="text-xs leading-relaxed text-ink-secondary">
             Your MacroStack account has been suspended and access to your workspace is currently restricted. Please sign out below.
           </p>
         </div>
 
         {profile?.banned_reason && (
-          <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 px-4 py-3 text-left">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400 mb-1">
+          <div className="rounded-xl border border-hairline bg-surface-subtle px-4 py-3 text-left">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-accent-text mb-1">
               Suspension Notice
             </p>
-            <p className="text-xs text-zinc-300 leading-relaxed">
+            <p className="text-xs text-ink-secondary leading-relaxed">
               {profile.banned_reason}
             </p>
           </div>
@@ -48,7 +48,7 @@ export const AccountSuspendedView: React.FC = () => {
             type="button"
             onClick={handleSignOut}
             disabled={signingOut}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-zinc-950 hover:bg-emerald-400 transition-colors disabled:opacity-50"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs font-bold text-on-accent hover:bg-accent-hover transition-colors disabled:opacity-50"
           >
             {signingOut ? (
               <>

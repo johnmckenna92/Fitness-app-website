@@ -155,8 +155,9 @@ export type Database = {
           angle: 'front' | 'side' | 'back'
           storage_path: string
           weight_kg: number | null
-          social_sharing_consent: boolean
-          social_consent_updated_at: string | null
+          shared_with_trainer: boolean
+          testimonial_consent: boolean
+          shared_updated_at: string | null
           request_id: string | null
           created_at: string
         }
@@ -167,8 +168,9 @@ export type Database = {
           angle: 'front' | 'side' | 'back'
           storage_path: string
           weight_kg?: number | null
-          social_sharing_consent?: boolean
-          social_consent_updated_at?: string | null
+          shared_with_trainer?: boolean
+          testimonial_consent?: boolean
+          shared_updated_at?: string | null
           request_id?: string | null
           created_at?: string
         }
@@ -179,8 +181,9 @@ export type Database = {
           angle?: 'front' | 'side' | 'back'
           storage_path?: string
           weight_kg?: number | null
-          social_sharing_consent?: boolean
-          social_consent_updated_at?: string | null
+          shared_with_trainer?: boolean
+          testimonial_consent?: boolean
+          shared_updated_at?: string | null
           request_id?: string | null
           created_at?: string
         }
@@ -259,6 +262,42 @@ export type Database = {
           since_day_one?: Json | null
           headline?: string | null
           headline_generated_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_meal_slots: {
+        Row: {
+          id: string
+          user_id: string
+          name: string
+          base_category: 'breakfast' | 'lunch' | 'dinner' | 'snack'
+          calorie_share_pct: number
+          sort_order: number
+          is_active: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          name: string
+          base_category: 'breakfast' | 'lunch' | 'dinner' | 'snack'
+          calorie_share_pct: number
+          sort_order?: number
+          is_active?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          name?: string
+          base_category?: 'breakfast' | 'lunch' | 'dinner' | 'snack'
+          calorie_share_pct?: number
+          sort_order?: number
+          is_active?: boolean
           created_at?: string
           updated_at?: string
         }
@@ -1720,7 +1759,6 @@ export type LegacyTrainerAddonKey =
   | 'intelligent_coach_chat'
   | 'adaptive_training_blueprint'
   | 'dynamic_activity_level'
-  | 'bespoke_tile_editor'
 
 export type TrainerAddonKey = TrainerAddonSuiteKey | LegacyTrainerAddonKey
 

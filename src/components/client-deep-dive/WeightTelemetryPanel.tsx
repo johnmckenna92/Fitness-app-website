@@ -176,15 +176,15 @@ export const WeightTelemetryPanel = ({
     JSON.stringify([...client.weigh_in_schedule].sort()) !== JSON.stringify([...schedule].sort())
 
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 backdrop-blur space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-zinc-800">
+    <div className="rounded-xl border border-hairline bg-surface p-6 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-hairline">
         <div className="flex items-center space-x-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent-text border border-accent-border">
             <Scale className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-white">Weigh-In Schedule &amp; Consented Weight Trend</h3>
-            <p className="text-xs text-zinc-400">
+            <h3 className="text-base font-semibold text-ink">Weigh-In Schedule &amp; Consented Weight Trend</h3>
+            <p className="text-xs text-ink-secondary">
               Prescribe weekly check-in days and review body weight trends with client consent
             </p>
           </div>
@@ -192,7 +192,7 @@ export const WeightTelemetryPanel = ({
         {scheduleMsg && (
           <div
             className={`flex items-center gap-1.5 text-xs ${
-              scheduleMsg.type === 'success' ? 'text-emerald-400' : 'text-rose-400'
+              scheduleMsg.type === 'success' ? 'text-accent-text' : 'text-rose-500'
             }`}
           >
             {scheduleMsg.type === 'success' ? (
@@ -206,17 +206,17 @@ export const WeightTelemetryPanel = ({
       </div>
 
       {/* Part 1: Trainer Weigh-In Schedule */}
-      <form onSubmit={handleSaveSchedule} className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 space-y-4">
+      <form onSubmit={handleSaveSchedule} className="rounded-xl border border-hairline bg-surface-subtle p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-emerald-400" />
-              <span className="text-sm font-semibold text-white">Coach Weigh-In Schedule</span>
-              <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-[10px] font-semibold text-zinc-300 border border-zinc-700">
+              <Calendar className="h-4 w-4 text-accent-text" />
+              <span className="text-sm font-semibold text-ink">Coach Weigh-In Schedule</span>
+              <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold tabular-nums text-ink-secondary border border-hairline">
                 {schedule.length} {schedule.length === 1 ? 'day' : 'days'}/week
               </span>
             </div>
-            <p className="mt-1 text-xs text-zinc-400">
+            <p className="mt-1 text-xs text-ink-secondary">
               Select the days ({formatDayLabels(schedule)}) this athlete is prompted to log a weigh-in.
             </p>
           </div>
@@ -224,7 +224,7 @@ export const WeightTelemetryPanel = ({
           <button
             type="submit"
             disabled={savingSchedule || isDeactivated}
-            className="flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-emerald-400 disabled:opacity-40 transition"
+            className="flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-40 transition-colors"
           >
             <Check className="h-3.5 w-3.5" />
             <span>{savingSchedule ? 'Saving...' : 'Save Schedule'}</span>
@@ -240,10 +240,10 @@ export const WeightTelemetryPanel = ({
                 type="button"
                 disabled={isDeactivated}
                 onClick={() => toggleDay(day.value)}
-                className={`py-2 px-1 rounded-xl border text-xs font-semibold transition-all disabled:opacity-50 ${
+                className={`py-2 px-1 rounded-lg border text-xs font-semibold transition-colors disabled:opacity-50 ${
                   selected
-                    ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-300'
-                    : 'border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+                    ? 'border-accent-border bg-accent-soft text-accent-text'
+                    : 'border-hairline bg-surface text-ink-secondary hover:border-strong hover:text-ink'
                 }`}
               >
                 {day.label}
@@ -253,18 +253,18 @@ export const WeightTelemetryPanel = ({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <label className="flex items-center gap-2 text-xs text-zinc-400">
+          <label className="flex items-center gap-2 text-xs text-ink-secondary">
             <span>Reminder Time</span>
             <input
               type="time"
               value={weighInTime}
               disabled={isDeactivated}
               onChange={(e) => setWeighInTime(e.target.value)}
-              className="rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-xs font-medium text-zinc-200 focus:border-emerald-500 focus:outline-none disabled:opacity-50"
+              className="rounded-lg border border-input-border bg-input px-2.5 py-1 text-xs font-medium tabular-nums text-ink focus:border-accent focus:outline-none disabled:opacity-50"
             />
           </label>
           {clientPersonalScheduleDiffers && (
-            <p className="text-[11px] text-zinc-500">
+            <p className="text-[11px] text-ink-muted">
               Athlete personal preference: {formatDayLabels(client.weigh_in_schedule)}
             </p>
           )}
@@ -272,14 +272,14 @@ export const WeightTelemetryPanel = ({
       </form>
 
       {/* Part 2: GDPR-Consented Weight History */}
-      <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 space-y-4">
+      <div className="rounded-xl border border-hairline bg-surface-subtle p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <ShieldCheck className={`h-4 w-4 ${hasConsent ? 'text-emerald-400' : 'text-zinc-500'}`} />
-            <span className="text-sm font-semibold text-white">Weight Trend Summary</span>
+            <ShieldCheck className={`h-4 w-4 ${hasConsent ? 'text-accent-text' : 'text-ink-muted'}`} />
+            <span className="text-sm font-semibold text-ink">Weight Trend Summary</span>
           </div>
           {hasConsent ? (
-            <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/20">
+            <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[10px] font-semibold tabular-nums text-accent-text border border-accent-border">
               Consented{' '}
               {new Date(client.trainer_data_sharing_consented_at as string).toLocaleDateString('en-GB', {
                 day: 'numeric',
@@ -288,83 +288,83 @@ export const WeightTelemetryPanel = ({
               })}
             </span>
           ) : (
-            <span className="rounded-full bg-zinc-800 px-2.5 py-0.5 text-[10px] font-semibold text-zinc-400 border border-zinc-700">
+            <span className="rounded-full bg-surface px-2.5 py-0.5 text-[10px] font-semibold text-ink-secondary border border-hairline">
               Consent Pending
             </span>
           )}
         </div>
 
         {!hasConsent ? (
-          <div className="rounded-xl border border-dashed border-zinc-800 bg-zinc-900/40 p-8 text-center">
-            <Lock className="mx-auto h-7 w-7 text-zinc-500 mb-2.5" />
-            <p className="text-sm font-semibold text-zinc-200">Awaiting client data-sharing consent</p>
-            <p className="mt-1 text-xs text-zinc-400 max-w-md mx-auto">
+          <div className="rounded-xl border border-dashed border-hairline bg-surface p-8 text-center">
+            <Lock className="mx-auto h-7 w-7 text-ink-muted mb-2.5" />
+            <p className="text-sm font-semibold text-ink">Awaiting client data-sharing consent</p>
+            <p className="mt-1 text-xs text-ink-secondary max-w-md mx-auto">
               Weight history remains private until {client.full_name || 'the athlete'} grants explicit data-sharing consent in the mobile app.
             </p>
           </div>
         ) : loadingLogs ? (
-          <div className="h-52 rounded-xl border border-zinc-800 bg-zinc-900/40 animate-pulse" />
+          <div className="h-52 rounded-xl border border-hairline bg-surface animate-pulse" />
         ) : weightLogs.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-zinc-800 bg-zinc-900/40 p-8 text-center">
-            <Scale className="mx-auto h-7 w-7 text-zinc-600 mb-2" />
-            <p className="text-sm font-medium text-zinc-300">No weight entries logged yet</p>
-            <p className="mt-1 text-xs text-zinc-500">
+          <div className="rounded-xl border border-dashed border-hairline bg-surface p-8 text-center">
+            <Scale className="mx-auto h-7 w-7 text-ink-muted mb-2" />
+            <p className="text-sm font-medium text-ink">No weight entries logged yet</p>
+            <p className="mt-1 text-xs text-ink-secondary">
               Once {client.full_name || 'the athlete'} logs a weigh-in, their trend will appear here.
             </p>
           </div>
         ) : (
           <div className="space-y-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
-              <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3">
-                <span className="text-zinc-400">Latest Weight</span>
-                <div className="mt-1 font-mono text-lg font-bold text-white">
+              <div className="rounded-xl border border-hairline bg-surface p-3">
+                <span className="text-ink-secondary">Latest Weight</span>
+                <div className="mt-1 font-mono tabular-nums text-lg font-bold text-ink">
                   {latestWeight !== null ? `${latestWeight.toFixed(1)} kg` : '—'}
                 </div>
               </div>
-              <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3">
-                <span className="text-zinc-400">Period Change</span>
+              <div className="rounded-xl border border-hairline bg-surface p-3">
+                <span className="text-ink-secondary">Period Change</span>
                 <div
-                  className={`mt-1 font-mono text-lg font-bold ${
+                  className={`mt-1 font-mono tabular-nums text-lg font-bold ${
                     deltaKg === null
-                      ? 'text-zinc-400'
+                      ? 'text-ink-muted'
                       : deltaKg < 0
-                      ? 'text-emerald-400'
+                      ? 'text-accent-text'
                       : deltaKg > 0
-                      ? 'text-amber-400'
-                      : 'text-zinc-200'
+                      ? 'text-amber-500'
+                      : 'text-ink'
                   }`}
                 >
                   {deltaKg !== null ? `${deltaKg > 0 ? '+' : ''}${deltaKg.toFixed(1)} kg` : '—'}
                 </div>
               </div>
-              <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3">
-                <span className="text-zinc-400">Logged Entries</span>
-                <div className="mt-1 font-mono text-lg font-bold text-white">{weightLogs.length}</div>
+              <div className="rounded-xl border border-hairline bg-surface p-3">
+                <span className="text-ink-secondary">Logged Entries</span>
+                <div className="mt-1 font-mono tabular-nums text-lg font-bold text-ink">{weightLogs.length}</div>
               </div>
             </div>
 
-            <div className="h-56 w-full rounded-xl border border-zinc-800 bg-zinc-900/40 p-3">
+            <div className="h-56 w-full rounded-xl border border-hairline bg-surface p-3">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#27272a" />
-                  <XAxis dataKey="dateLabel" stroke="#71717a" fontSize={11} />
-                  <YAxis stroke="#71717a" fontSize={11} domain={['auto', 'auto']} unit=" kg" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--border-hairline))" />
+                  <XAxis dataKey="dateLabel" stroke="rgb(var(--text-ink-muted))" tick={{ fill: 'rgb(var(--text-ink-secondary))', fontSize: 11 }} />
+                  <YAxis stroke="rgb(var(--text-ink-muted))" tick={{ fill: 'rgb(var(--text-ink-secondary))', fontSize: 11 }} domain={['auto', 'auto']} unit=" kg" />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#09090b',
-                      borderColor: '#27272a',
+                      backgroundColor: 'rgb(var(--bg-surface))',
+                      borderColor: 'rgb(var(--border-hairline))',
                       borderRadius: '0.75rem',
                       fontSize: '12px',
-                      color: '#f4f4f5',
+                      color: 'rgb(var(--text-ink))',
                     }}
                   />
                   <Line
                     type="monotone"
                     dataKey="weightKg"
                     name="Weight (kg)"
-                    stroke="#10b981"
+                    stroke="rgb(var(--accent-primary))"
                     strokeWidth={2}
-                    dot={{ r: 3, fill: '#10b981' }}
+                    dot={{ r: 3, fill: 'rgb(var(--accent-primary))' }}
                     activeDot={{ r: 5 }}
                   />
                 </LineChart>

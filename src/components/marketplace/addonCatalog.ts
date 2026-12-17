@@ -59,12 +59,12 @@ export const ADDON_SUITES: MarketplaceAddon[] = [
   {
     key: 'coach_automation',
     title: 'Coach Automation Suite',
-    description: 'Proactive adherence monitoring, automated check-in sequences, and smart client guidance.',
+    description: 'Proactive consistency monitoring, automated check-in sequences, and smart client guidance.',
     priceMonthly: '£14.99/mo',
     priceId: 'price_coach_automation',
-    inheritedFeature: 'Athletes receive timely weigh-in reminders, contextual push triggers, and 24/7 Intelligent Coach Chat support.',
+    inheritedFeature: 'Athletes receive timely weigh-in reminders, contextual push triggers, and 24/7 MacroStack Coach support.',
     includedFeatures: [
-      'Adherence Telemetry Flags',
+      'Consistency Telemetry Flags',
       'Pre-Defined Push Triggers',
       'Automated Weigh-In Reminders',
     ],

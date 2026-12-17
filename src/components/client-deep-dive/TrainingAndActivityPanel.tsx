@@ -117,21 +117,21 @@ export const TrainingAndActivityPanel = ({
   }
 
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 backdrop-blur">
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-zinc-800">
+    <div className="rounded-xl border border-hairline bg-surface p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-hairline">
         <div className="flex items-center space-x-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent-text border border-accent-border">
             <Calendar className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-white">Training Schedule & Dynamic Activity</h3>
-            <p className="text-xs text-zinc-400">
+            <h3 className="text-base font-semibold text-ink">Training Schedule & Dynamic Activity</h3>
+            <p className="text-xs text-ink-secondary">
               Weekly training-day blueprint and on-device rolling activity scaling
             </p>
           </div>
         </div>
         {msg && (
-          <div className={`flex items-center gap-1.5 text-xs ${msg.type === 'success' ? 'text-emerald-400' : 'text-rose-400'}`}>
+          <div className={`flex items-center gap-1.5 text-xs ${msg.type === 'success' ? 'text-accent-text' : 'text-rose-500'}`}>
             {msg.type === 'success' ? <Check className="h-3.5 w-3.5 shrink-0" /> : <AlertCircle className="h-3.5 w-3.5 shrink-0" />}
             <span>{msg.text}</span>
           </div>
@@ -139,8 +139,8 @@ export const TrainingAndActivityPanel = ({
       </div>
 
       {isDeactivated && (
-        <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300">
-          <AlertCircle className="h-4 w-4 shrink-0 text-amber-400" />
+        <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-500">
+          <AlertCircle className="h-4 w-4 shrink-0 text-amber-500" />
           <span>
             This athlete is currently deactivated. Unlinked or deactivated client profiles are read-only and cannot be modified.
           </span>
@@ -149,15 +149,15 @@ export const TrainingAndActivityPanel = ({
 
       <form onSubmit={handleSave} className="mt-6 space-y-6">
         {/* Section 0: Daily Step Goal (Zero-Medical Compliance) */}
-        <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 space-y-3">
+        <div className="rounded-xl border border-hairline bg-surface-subtle p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <Footprints className="h-4 w-4 text-emerald-400" />
-                <span className="text-sm font-semibold text-white">Daily Step Goal</span>
+                <Footprints className="h-4 w-4 text-accent-text" />
+                <span className="text-sm font-semibold text-ink">Daily Step Goal</span>
               </div>
-              <p className="mt-1 text-xs text-zinc-400">
-                Sets the athlete&apos;s daily step target for on-device RAG compliance pacing (1,000 – 100,000).
+              <p className="mt-1 text-xs text-ink-secondary">
+                Sets the athlete&apos;s daily step target for on-device RAG compliance pacing (<span className="tabular-nums">1,000 – 100,000</span>).
               </p>
             </div>
 
@@ -170,36 +170,36 @@ export const TrainingAndActivityPanel = ({
                 disabled={isDeactivated}
                 value={stepGoal}
                 onChange={(e) => setStepGoal(Number(e.target.value))}
-                className="w-28 rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm font-semibold text-white focus:border-emerald-500 focus:outline-none disabled:opacity-50"
+                className="w-28 rounded-lg border border-input-border bg-input px-3 py-2 text-sm font-semibold tabular-nums text-ink focus:border-accent focus:outline-none disabled:opacity-50"
               />
-              <span className="text-xs font-medium text-zinc-400">steps/day</span>
+              <span className="text-xs font-medium text-ink-secondary">steps/day</span>
             </div>
           </div>
         </div>
 
         {/* Section 1: Weekly Training Schedule & Protocol Mode */}
         {hasAdaptiveBlueprint ? (
-          <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 space-y-4">
+          <div className="rounded-xl border border-hairline bg-surface-subtle p-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-emerald-400" />
-                  <span className="text-sm font-semibold text-white">
+                  <Calendar className="h-4 w-4 text-accent-text" />
+                  <span className="text-sm font-semibold text-ink">
                     Weekly Training Schedule & Protocol Mode
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-zinc-400">
+                <p className="mt-1 text-xs text-ink-secondary">
                   Assign scheduled training days (Mon–Sun) or enable adaptive wearable workout detection.
                 </p>
               </div>
 
-              <div className="inline-flex items-center p-1 rounded-xl bg-zinc-900 border border-zinc-800">
+              <div className="inline-flex items-center p-1 rounded-xl bg-surface border border-hairline">
                 <button
                   type="button"
                   disabled={isDeactivated}
                   onClick={() => setTrainingDayMode('manual')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all disabled:opacity-50 ${
-                    trainingDayMode === 'manual' ? 'bg-zinc-800 text-white shadow-sm' : 'text-zinc-400 hover:text-zinc-200'
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50 ${
+                    trainingDayMode === 'manual' ? 'bg-surface-subtle text-ink border border-hairline' : 'text-ink-secondary hover:text-ink'
                   }`}
                 >
                   Manual
@@ -208,8 +208,8 @@ export const TrainingAndActivityPanel = ({
                   type="button"
                   disabled={isDeactivated}
                   onClick={() => setTrainingDayMode('adaptive')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all disabled:opacity-50 ${
-                    trainingDayMode === 'adaptive' ? 'bg-emerald-500 text-zinc-950 font-bold shadow-sm' : 'text-zinc-400 hover:text-zinc-200'
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50 ${
+                    trainingDayMode === 'adaptive' ? 'bg-accent text-on-accent' : 'text-ink-secondary hover:text-ink'
                   }`}
                 >
                   Adaptive
@@ -218,8 +218,8 @@ export const TrainingAndActivityPanel = ({
             </div>
 
             <div>
-              <div className="text-xs font-medium text-zinc-400 mb-2">
-                Prescribed Training Days ({trainingDays.length} selected)
+              <div className="text-xs font-medium text-ink-secondary mb-2">
+                Prescribed Training Days (<span className="tabular-nums">{trainingDays.length}</span> selected)
               </div>
               <div className="grid grid-cols-7 gap-2">
                 {WEEK_DAYS.map((day) => {
@@ -230,10 +230,10 @@ export const TrainingAndActivityPanel = ({
                       type="button"
                       disabled={isDeactivated}
                       onClick={() => toggleDay(day.value)}
-                      className={`py-2 px-1 rounded-xl border text-xs font-semibold transition-all disabled:opacity-50 ${
+                      className={`py-2 px-1 rounded-lg border text-xs font-semibold transition-colors disabled:opacity-50 ${
                         selected
-                          ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-300'
-                          : 'border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+                          ? 'border-accent-border bg-accent-soft text-accent-text'
+                          : 'border-hairline bg-surface text-ink-secondary hover:border-strong hover:text-ink'
                       }`}
                     >
                       {day.label}
@@ -242,33 +242,33 @@ export const TrainingAndActivityPanel = ({
                 })}
               </div>
               {trainingDayMode === 'adaptive' && (
-                <p className="mt-2.5 text-[11px] text-emerald-400/90">
+                <p className="mt-2.5 text-[11px] text-accent-text">
                   Adaptive mode active: wearable workout sessions detected on the athlete&apos;s device will automatically trigger training-day macro targets.
                 </p>
               )}
             </div>
           </div>
         ) : (
-          <div className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="rounded-xl border border-hairline bg-surface-subtle p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-500">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface border border-hairline text-ink-muted">
                 <Lock className="h-4 w-4" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold text-white">Adaptive Training Blueprint</span>
-                  <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-[10px] font-semibold text-zinc-400 border border-zinc-700">
+                  <span className="text-sm font-semibold text-ink">Adaptive Training Blueprint</span>
+                  <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold text-ink-secondary border border-hairline">
                     ADD-ON LOCKED
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-zinc-400">
+                <p className="mt-1 text-xs text-ink-secondary">
                   Unlock weekly training-day assignment and automatic wearable workout detection for all active clients.
                 </p>
               </div>
             </div>
             <Link
               to="/add-ons"
-              className="inline-flex items-center gap-1.5 shrink-0 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-400 hover:bg-emerald-500/20 transition"
+              className="inline-flex items-center gap-1.5 shrink-0 rounded-lg border border-accent-border bg-accent-soft px-3.5 py-2 text-xs font-semibold text-accent-text hover:bg-surface transition-colors"
             >
               <span>Enable in Marketplace</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -278,23 +278,23 @@ export const TrainingAndActivityPanel = ({
 
         {/* Section 2: Dynamic Activity Level */}
         {hasDynamicActivity ? (
-          <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 space-y-3">
+          <div className="rounded-xl border border-hairline bg-surface-subtle p-4 space-y-3">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <TrendingUp className="h-4 w-4 text-cyan-400" />
-                  <span className="text-sm font-semibold text-white">Dynamic Activity Level</span>
+                  <TrendingUp className="h-4 w-4 text-sky-500" />
+                  <span className="text-sm font-semibold text-ink">Dynamic Activity Level</span>
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-semibold border ${
                       dynamicActivityEnabled
-                        ? 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20'
-                        : 'bg-zinc-800 text-zinc-400 border-zinc-700'
+                        ? 'bg-sky-500/10 text-sky-500 border-sky-500/20'
+                        : 'bg-surface text-ink-secondary border-hairline'
                     }`}
                   >
                     {dynamicActivityEnabled ? '7-Day Scaling Active' : 'Static Baseline'}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-zinc-400 max-w-xl">
+                <p className="mt-1 text-xs text-ink-secondary max-w-xl">
                   Dynamically scales daily calorie and carbohydrate targets based on the athlete&apos;s 7-day rolling activity without overwriting your prescribed baseline targets.
                 </p>
               </div>
@@ -305,7 +305,7 @@ export const TrainingAndActivityPanel = ({
                 onClick={() => setDynamicActivityEnabled((prev) => !prev)}
                 aria-label="Toggle Dynamic Activity Level"
                 className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out disabled:opacity-50 ${
-                  dynamicActivityEnabled ? 'bg-cyan-500' : 'bg-zinc-700'
+                  dynamicActivityEnabled ? 'bg-sky-500' : 'bg-strong'
                 }`}
               >
                 <span
@@ -316,34 +316,34 @@ export const TrainingAndActivityPanel = ({
               </button>
             </div>
 
-            <div className="flex items-start gap-2 rounded-lg border border-zinc-800/80 bg-zinc-900/60 p-2.5 text-[11px] text-zinc-400">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400 shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2 rounded-lg border border-hairline bg-surface p-2.5 text-[11px] text-ink-secondary">
+              <ShieldCheck className="h-3.5 w-3.5 text-accent-text shrink-0 mt-0.5" />
               <span>
                 Privacy safeguard: rolling 7-day activity calculations run entirely on-device. Raw wearable and Health Connect telemetry is never transmitted or stored remotely.
               </span>
             </div>
           </div>
         ) : (
-          <div className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="rounded-xl border border-hairline bg-surface-subtle p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-500">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface border border-hairline text-ink-muted">
                 <Lock className="h-4 w-4" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold text-white">Dynamic Activity Level</span>
-                  <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-[10px] font-semibold text-zinc-400 border border-zinc-700">
+                  <span className="text-sm font-semibold text-ink">Dynamic Activity Level</span>
+                  <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold text-ink-secondary border border-hairline">
                     ADD-ON LOCKED
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-zinc-400">
+                <p className="mt-1 text-xs text-ink-secondary">
                   Enable responsive 7-day rolling calorie and carbohydrate scaling computed privately on your client&apos;s device.
                 </p>
               </div>
             </div>
             <Link
               to="/add-ons"
-              className="inline-flex items-center gap-1.5 shrink-0 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-400 hover:bg-emerald-500/20 transition"
+              className="inline-flex items-center gap-1.5 shrink-0 rounded-lg border border-accent-border bg-accent-soft px-3.5 py-2 text-xs font-semibold text-accent-text hover:bg-surface transition-colors"
             >
               <span>Enable in Marketplace</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -355,7 +355,7 @@ export const TrainingAndActivityPanel = ({
           <button
             type="submit"
             disabled={saving || isDeactivated}
-            className="flex items-center gap-1.5 rounded-xl bg-emerald-500 px-5 py-2 text-xs font-bold text-zinc-950 hover:bg-emerald-400 disabled:opacity-40 transition"
+            className="flex items-center gap-1.5 rounded-lg bg-accent px-5 py-2 text-xs font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-40 transition-colors"
           >
             <Check className="h-4 w-4" />
             <span>{saving ? 'Saving...' : 'Save Training & Activity Protocol'}</span>

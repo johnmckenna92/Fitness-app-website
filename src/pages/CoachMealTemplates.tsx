@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Utensils, Plus, Trash2, Lock, Unlock, Save, Sparkles } from 'lucide-react'
+import { Utensils, Plus, Trash2, Lock, Unlock, Save } from 'lucide-react'
 import { SEO } from '../components/seo/SEO'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
@@ -125,47 +125,47 @@ export const CoachMealTemplates = () => {
   return (
     <>
       <SEO title="Meal Templates | MacroStack Trainer Workspace" description="Create Coach Master Meal Templates with Training & Rest day slots." />
-      <div className="min-h-screen bg-zinc-950 text-zinc-100">
+      <div className="min-h-screen bg-canvas text-ink">
         <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-5">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-5">
             <div className="flex items-center gap-3">
-              <Utensils className="h-6 w-6 text-emerald-400" />
+              <Utensils className="h-6 w-6 text-accent-text" />
               <div>
-                <h1 className="text-2xl font-bold text-white">Coach Master Meal Templates</h1>
-                <p className="text-xs text-zinc-400">Define Training &amp; Rest day slot distributions; clients receive scaled daily instances.</p>
+                <h1 className="text-2xl font-bold text-ink">Coach Master Meal Templates</h1>
+                <p className="text-xs text-ink-secondary">Define Training &amp; Rest day slot distributions; clients receive scaled daily instances.</p>
               </div>
             </div>
-            <Link to="/roster" className="rounded-xl border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-zinc-200 hover:text-white">
+            <Link to="/roster" className="rounded-lg border border-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink hover:bg-surface-subtle transition-colors">
               Back to Clients
             </Link>
           </div>
           {loading ? (
-            <div className="h-64 rounded-2xl border border-zinc-800 bg-zinc-900/40 animate-pulse" />
+            <div className="h-64 rounded-xl border border-hairline bg-surface animate-pulse" />
           ) : !hasSmartKitchen ? (
-            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-8 text-center space-y-3">
-              <Sparkles className="h-8 w-8 text-emerald-400 mx-auto" />
-              <h2 className="text-lg font-bold text-white">Smart Kitchen Add-On Required</h2>
-              <p className="text-sm text-zinc-400 max-w-md mx-auto">
-                Activate Smart Kitchen in Licenses &amp; Features to build Master Meal Templates and enable ±10% client swaps.
+            <div className="rounded-xl border border-hairline bg-surface p-8 text-center space-y-3">
+              <Utensils className="h-8 w-8 text-accent-text mx-auto" />
+              <h2 className="text-lg font-bold text-ink">Smart Kitchen Add-On Required</h2>
+              <p className="text-sm text-ink-secondary max-w-md mx-auto">
+                Activate Smart Kitchen in Licences &amp; Features to build Master Meal Templates and enable ±10% client swaps.
               </p>
-              <Link to="/add-ons" className="inline-block rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-zinc-950">
-                Go to Licenses &amp; Features
+              <Link to="/add-ons" className="inline-block rounded-lg bg-accent hover:bg-accent-hover px-4 py-2 text-xs font-semibold text-on-accent transition-colors">
+                Go to Licences &amp; Features
               </Link>
             </div>
           ) : (
             <div className="space-y-6">
-              <div className="inline-flex rounded-xl border border-zinc-800 bg-zinc-900 p-1">
+              <div className="inline-flex rounded-xl border border-hairline bg-surface-subtle p-1">
                 <button
                   type="button"
                   onClick={() => setActiveTab('templates')}
-                  className={`rounded-lg px-4 py-2 text-xs font-semibold ${activeTab === 'templates' ? 'bg-emerald-500 text-zinc-950' : 'text-zinc-400 hover:text-zinc-200'}`}
+                  className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${activeTab === 'templates' ? 'bg-accent text-on-accent' : 'text-ink-secondary hover:text-ink'}`}
                 >
                   Master Templates
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab('lists')}
-                  className={`rounded-lg px-4 py-2 text-xs font-semibold ${activeTab === 'lists' ? 'bg-emerald-500 text-zinc-950' : 'text-zinc-400 hover:text-zinc-200'}`}
+                  className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${activeTab === 'lists' ? 'bg-accent text-on-accent' : 'text-ink-secondary hover:text-ink'}`}
                 >
                   Curated Recipe Lists
                 </button>
@@ -175,48 +175,48 @@ export const CoachMealTemplates = () => {
                 <CuratedRecipeListsTab trainerId={user.id} />
               ) : (
             <div className="grid gap-6 lg:grid-cols-3">
-              <div className="lg:col-span-2 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-4">
-                <h2 className="text-base font-bold text-white">{editingId ? 'Edit Master Template' : 'New Master Template'}</h2>
+              <div className="lg:col-span-2 rounded-xl border border-hairline bg-surface p-6 space-y-4">
+                <h2 className="text-base font-bold text-ink">{editingId ? 'Edit Master Template' : 'New Master Template'}</h2>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <input
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="Template Title (e.g. Lean Recomp 4-Meal)"
-                    className="rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
+                    className="rounded-lg border border-input-border bg-input px-3 py-2 text-sm text-ink"
                   />
                   <input
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Optional coach notes"
-                    className="rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
+                    className="rounded-lg border border-input-border bg-input px-3 py-2 text-sm text-ink"
                   />
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <div className="inline-flex rounded-xl border border-zinc-800 bg-zinc-950 p-1">
+                  <div className="inline-flex rounded-xl border border-hairline bg-surface-subtle p-1">
                     {(['training', 'rest'] as const).map((m) => (
                       <button
                         key={m}
                         type="button"
                         onClick={() => setDayMode(m)}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${dayMode === m ? 'bg-emerald-500 text-zinc-950' : 'text-zinc-400'}`}
+                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${dayMode === m ? 'bg-accent text-on-accent' : 'text-ink-secondary hover:text-ink'}`}
                       >
                         {m === 'training' ? 'Training Day Slots' : 'Rest Day Slots'}
                       </button>
                     ))}
                   </div>
-                  <button type="button" onClick={addSlot} className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400">
+                  <button type="button" onClick={addSlot} className="inline-flex items-center gap-1 text-xs font-semibold text-accent-text hover:underline">
                     <Plus className="h-3.5 w-3.5" /> Add Slot
                   </button>
                 </div>
 
                 <div className="space-y-2">
                   {activeSlots.map((slot, idx) => (
-                    <div key={slot.slot_id} className="flex flex-wrap items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-950/70 p-3">
+                    <div key={slot.slot_id} className="flex flex-wrap items-center gap-2 rounded-xl border border-hairline bg-surface-subtle p-3">
                       <select
                         value={slot.meal_type}
                         onChange={(e) => updateSlot(idx, { meal_type: e.target.value as TemplateSlotDraft['meal_type'] })}
-                        className="rounded-lg border border-zinc-700 bg-zinc-900 px-2 py-1.5 text-xs text-zinc-100"
+                        className="rounded-lg border border-input-border bg-input px-2 py-1.5 text-xs text-ink"
                       >
                         <option value="Breakfast">Breakfast</option>
                         <option value="Lunch">Lunch</option>
@@ -227,26 +227,26 @@ export const CoachMealTemplates = () => {
                         value={slot.label}
                         onChange={(e) => updateSlot(idx, { label: e.target.value })}
                         placeholder="Slot label"
-                        className="flex-1 min-w-[120px] rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100"
+                        className="flex-1 min-w-[120px] rounded-lg border border-input-border bg-input px-2.5 py-1.5 text-xs text-ink"
                       />
                       <input
                         type="number"
                         value={slot.target_pct}
                         onChange={(e) => updateSlot(idx, { target_pct: Number(e.target.value) || 0 })}
-                        className="w-16 rounded-lg border border-zinc-700 bg-zinc-900 px-2 py-1.5 text-xs text-zinc-100"
+                        className="w-16 rounded-lg border border-input-border bg-input px-2 py-1.5 text-xs tabular-nums text-ink"
                       />
-                      <span className="text-xs text-zinc-500">%</span>
+                      <span className="text-xs text-ink-muted">%</span>
                       <button
                         type="button"
                         onClick={() => updateSlot(idx, { locked: !slot.locked, allow_swaps: slot.locked })}
-                        className="rounded-lg border border-zinc-700 p-1.5 text-zinc-300 hover:text-white"
+                        className="rounded-lg border border-hairline bg-surface p-1.5 text-ink-secondary hover:text-ink"
                       >
-                        {slot.locked ? <Lock className="h-3.5 w-3.5 text-amber-400" /> : <Unlock className="h-3.5 w-3.5 text-emerald-400" />}
+                        {slot.locked ? <Lock className="h-3.5 w-3.5 text-amber-500" /> : <Unlock className="h-3.5 w-3.5 text-accent-text" />}
                       </button>
                       <button
                         type="button"
                         onClick={() => setActiveSlots((prev) => prev.filter((_, i) => i !== idx))}
-                        className="rounded-lg p-1.5 text-zinc-500 hover:text-rose-400"
+                        className="rounded-lg p-1.5 text-ink-muted hover:text-rose-500"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -258,27 +258,27 @@ export const CoachMealTemplates = () => {
                   type="button"
                   disabled={saving || !title.trim()}
                   onClick={() => void handleSaveTemplate()}
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-50 transition-colors"
                 >
                   <Save className="h-4 w-4" />
                   <span>{saving ? 'Saving...' : editingId ? 'Update Template' : 'Save Master Template'}</span>
                 </button>
               </div>
 
-              <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-3">
-                <h2 className="text-base font-bold text-white">Saved Templates ({templates.length})</h2>
+              <div className="rounded-xl border border-hairline bg-surface p-6 space-y-3">
+                <h2 className="text-base font-bold text-ink">Saved Templates (<span className="tabular-nums">{templates.length}</span>)</h2>
                 {templates.length === 0 ? (
-                  <p className="text-xs text-zinc-400">No templates yet. Create your first Master Template to assign to clients.</p>
+                  <p className="text-xs text-ink-secondary">No templates yet. Create your first Master Template to assign to clients.</p>
                 ) : (
                   templates.map((tpl) => (
-                    <div key={tpl.id} className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 flex items-center justify-between gap-2">
+                    <div key={tpl.id} className="rounded-xl border border-hairline bg-surface-subtle p-3 flex items-center justify-between gap-2">
                       <button type="button" onClick={() => editTemplate(tpl)} className="text-left flex-1">
-                        <p className="text-sm font-semibold text-white">{tpl.title}</p>
-                        <p className="text-xs text-zinc-400">
+                        <p className="text-sm font-semibold text-ink">{tpl.title}</p>
+                        <p className="text-xs tabular-nums text-ink-secondary">
                           {Array.isArray(tpl.training_day_slots) ? tpl.training_day_slots.length : 0} training slots
                         </p>
                       </button>
-                      <button type="button" onClick={() => void handleDelete(tpl.id)} className="p-1.5 text-zinc-500 hover:text-rose-400">
+                      <button type="button" onClick={() => void handleDelete(tpl.id)} className="p-1.5 text-ink-muted hover:text-rose-500">
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>

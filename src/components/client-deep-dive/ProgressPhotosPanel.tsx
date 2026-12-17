@@ -1,7 +1,8 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Camera,
   Check,
+  Download,
   Lock,
   Plus,
   ShieldCheck,
@@ -9,6 +10,9 @@ import {
 } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import type { Tables } from '../../types/database'
+
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || ''
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || ''
 
 type Profile = Tables<'profiles'>
 type ProgressPhoto = Tables<'progress_photos'>
@@ -44,9 +48,11 @@ export const ProgressPhotosPanel: React.FC<ProgressPhotosPanelProps> = ({
   const hasConsent = Boolean(client.trainer_data_sharing_consented_at)
 
   const [photos, setPhotos] = useState<ProgressPhoto[]>([])
-  const [signedUrls, setSignedUrls] = useState<Record<string, string>>({})
+  const [blobUrls, setBlobUrls] = useState<Record<string, string>>({})
   const [requests, setRequests] = useState<ProgressPhotoRequest[]>([])
   const [loading, setLoading] = useState(false)
+  const blobUrlsRef = useRef<Record<string, string>>({})
+  const abortControllerRef = useRef<AbortController | null>(null)
 
   const [angle, setAngle] = useState<PhotoAngle>('front')
   const [leftId, setLeftId] = useState<string>('')
@@ -59,21 +65,44 @@ export const ProgressPhotosPanel: React.FC<ProgressPhotosPanelProps> = ({
   const [requestError, setRequestError] = useState<string | null>(null)
   const [requestSuccess, setRequestSuccess] = useState<string | null>(null)
 
+  const revokeAllBlobUrls = useCallback(() => {
+    for (const url of Object.values(blobUrlsRef.current)) {
+      URL.revokeObjectURL(url)
+    }
+    blobUrlsRef.current = {}
+    setBlobUrls({})
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort()
+      for (const url of Object.values(blobUrlsRef.current)) {
+        URL.revokeObjectURL(url)
+      }
+      blobUrlsRef.current = {}
+    }
+  }, [])
+
   const loadPhotosAndRequests = useCallback(async () => {
+    abortControllerRef.current?.abort()
+    const controller = new AbortController()
+    abortControllerRef.current = controller
+
     if (!trainerId || !client.id || isDeactivated || !hasConsent) {
+      revokeAllBlobUrls()
       setPhotos([])
-      setSignedUrls({})
       setRequests([])
       setLoading(false)
       return
     }
     setLoading(true)
     try {
-      const [photosRes, reqsRes] = await Promise.all([
+      const [photosRes, reqsRes, sessionRes] = await Promise.all([
         supabase
           .from('progress_photos')
           .select('*')
           .eq('user_id', client.id)
+          .eq('shared_with_trainer', true)
           .order('check_in_date', { ascending: true })
           .order('created_at', { ascending: true }),
         supabase
@@ -83,36 +112,66 @@ export const ProgressPhotosPanel: React.FC<ProgressPhotosPanelProps> = ({
           .eq('client_id', client.id)
           .order('created_at', { ascending: false })
           .limit(5),
+        supabase.auth.getSession(),
       ])
+
+      if (controller.signal.aborted) return
 
       const photoRows = photosRes.data || []
       setPhotos(photoRows)
       setRequests(reqsRes.data || [])
 
-      if (photoRows.length > 0) {
-        const paths = Array.from(new Set(photoRows.map((p) => p.storage_path)))
-        const { data: signedData } = await supabase.storage
-          .from('progress-photos')
-          .createSignedUrls(paths, 60)
+      const accessToken = sessionRes.data.session?.access_token
+      revokeAllBlobUrls()
 
-        const map: Record<string, string> = {}
-        if (Array.isArray(signedData)) {
-          for (const item of signedData) {
-            if (item.path && item.signedUrl) {
-              map[item.path] = item.signedUrl
+      if (photoRows.length > 0 && accessToken && SUPABASE_URL) {
+        const nextMap: Record<string, string> = {}
+        await Promise.all(
+          photoRows.map(async (photo) => {
+            try {
+              const res = await fetch(
+                `${SUPABASE_URL}/functions/v1/get-client-progress-photo`,
+                {
+                  method: 'POST',
+                  signal: controller.signal,
+                  headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${accessToken}`,
+                    apikey: SUPABASE_ANON_KEY,
+                  },
+                  body: JSON.stringify({ photo_id: photo.id }),
+                }
+              )
+              if (!res.ok || controller.signal.aborted) return
+              const blob = await res.blob()
+              if (controller.signal.aborted) return
+              nextMap[photo.id] = URL.createObjectURL(blob)
+            } catch {
+              // Aborted or unavailable; image will render fallback state
             }
+          })
+        )
+
+        if (controller.signal.aborted) {
+          for (const url of Object.values(nextMap)) {
+            URL.revokeObjectURL(url)
           }
+          return
         }
-        setSignedUrls(map)
-      } else {
-        setSignedUrls({})
+
+        blobUrlsRef.current = nextMap
+        setBlobUrls(nextMap)
       }
     } catch (err) {
-      console.error('[ProgressPhotosPanel] Failed loading photos:', err)
+      if (!controller.signal.aborted) {
+        console.error('[ProgressPhotosPanel] Failed loading photos:', err)
+      }
     } finally {
-      setLoading(false)
+      if (!controller.signal.aborted) {
+        setLoading(false)
+      }
     }
-  }, [trainerId, client.id, isDeactivated, hasConsent])
+  }, [trainerId, client.id, isDeactivated, hasConsent, revokeAllBlobUrls])
 
   useEffect(() => {
     void loadPhotosAndRequests()
@@ -189,15 +248,15 @@ export const ProgressPhotosPanel: React.FC<ProgressPhotosPanelProps> = ({
 
   if (isDeactivated) {
     return (
-      <section className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6">
+      <section className="rounded-xl border border-hairline bg-surface p-6">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h2 className="text-lg font-bold text-white">Progress Photos</h2>
-            <p className="text-xs text-zinc-400 mt-1">
+            <h2 className="text-lg font-bold text-ink">Progress Photos</h2>
+            <p className="text-xs text-ink-secondary mt-1">
               This client link is deactivated. Progress photo access is disabled while unlinked.
             </p>
           </div>
-          <span className="rounded-full border border-zinc-700 bg-zinc-800 px-3 py-1 text-xs font-semibold text-zinc-400">
+          <span className="rounded-full border border-hairline bg-surface-subtle px-3 py-1 text-xs font-semibold text-ink-secondary">
             Archived
           </span>
         </div>
@@ -206,15 +265,15 @@ export const ProgressPhotosPanel: React.FC<ProgressPhotosPanelProps> = ({
   }
 
   return (
-    <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-4">
+    <section className="rounded-xl border border-hairline bg-surface p-6 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent-text border border-accent-border">
             <Camera className="h-4 w-4" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-white">Progress Photos</h2>
-            <p className="text-xs text-zinc-400">
+            <h2 className="text-lg font-bold text-ink">Progress Photos</h2>
+            <p className="text-xs text-ink-secondary">
               Compare check-in photos side by side and request updates from {client.full_name || 'your client'}.
             </p>
           </div>
@@ -222,7 +281,7 @@ export const ProgressPhotosPanel: React.FC<ProgressPhotosPanelProps> = ({
 
         <div className="flex items-center gap-3">
           {requestSuccess && (
-            <span className="inline-flex items-center gap-1.5 text-xs text-emerald-400">
+            <span className="inline-flex items-center gap-1.5 text-xs text-accent-text">
               <Check className="h-3.5 w-3.5" />
               {requestSuccess}
             </span>
@@ -234,7 +293,7 @@ export const ProgressPhotosPanel: React.FC<ProgressPhotosPanelProps> = ({
                 setRequestError(null)
                 setShowRequestModal(true)
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-emerald-400 transition"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-on-accent hover:bg-accent-hover transition-colors"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Request Progress Photos</span>
@@ -244,10 +303,10 @@ export const ProgressPhotosPanel: React.FC<ProgressPhotosPanelProps> = ({
       </div>
 
       {!hasConsent ? (
-        <div className="rounded-xl border border-dashed border-zinc-800 bg-zinc-950/60 p-8 text-center">
-          <Lock className="mx-auto h-7 w-7 text-zinc-500 mb-2.5" />
-          <p className="text-sm font-semibold text-zinc-200">Awaiting client data-sharing consent</p>
-          <p className="mt-1 text-xs text-zinc-400 max-w-md mx-auto">
+        <div className="rounded-xl border border-dashed border-hairline bg-surface-subtle p-8 text-center">
+          <Lock className="mx-auto h-7 w-7 text-ink-muted mb-2.5" />
+          <p className="text-sm font-semibold text-ink">Awaiting client data-sharing consent</p>
+          <p className="mt-1 text-xs text-ink-secondary max-w-md mx-auto">
             Progress photos remain private until {client.full_name || 'the athlete'} grants explicit data-sharing consent in the mobile app.
           </p>
         </div>
@@ -255,7 +314,7 @@ export const ProgressPhotosPanel: React.FC<ProgressPhotosPanelProps> = ({
         <div className="space-y-5">
           {requests.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                 Recent Requests:
               </span>
               {requests.map((req) => (
@@ -263,30 +322,30 @@ export const ProgressPhotosPanel: React.FC<ProgressPhotosPanelProps> = ({
                   key={req.id}
                   className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                     req.status === 'completed'
-                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                      ? 'border-accent-border bg-accent-soft text-accent-text'
                       : req.status === 'pending'
-                      ? 'border-amber-500/30 bg-amber-500/10 text-amber-300'
-                      : 'border-zinc-700 bg-zinc-800 text-zinc-400'
+                      ? 'border-amber-500/30 bg-amber-500/10 text-amber-500'
+                      : 'border-hairline bg-surface-subtle text-ink-secondary'
                   }`}
                 >
                   <span className="capitalize">{req.status}</span>
-                  {req.due_date ? <span>· Due {formatUkDate(req.due_date)}</span> : null}
+                  {req.due_date ? <span className="tabular-nums">· Due {formatUkDate(req.due_date)}</span> : null}
                 </span>
               ))}
             </div>
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex rounded-xl bg-zinc-950 p-1 border border-zinc-800">
+            <div className="inline-flex rounded-xl bg-surface-subtle p-1 border border-hairline">
               {ANGLES.map((a) => (
                 <button
                   key={a.key}
                   type="button"
                   onClick={() => setAngle(a.key)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                     angle === a.key
-                      ? 'bg-emerald-500 text-zinc-950'
-                      : 'text-zinc-400 hover:text-zinc-200'
+                      ? 'bg-accent text-on-accent'
+                      : 'text-ink-secondary hover:text-ink'
                   }`}
                 >
                   {a.label}
@@ -295,15 +354,15 @@ export const ProgressPhotosPanel: React.FC<ProgressPhotosPanelProps> = ({
             </div>
 
             {weightDeltaKg !== null && (
-              <div className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs">
-                <span className="text-zinc-400 mr-2">Weight Change:</span>
+              <div className="rounded-xl border border-hairline bg-surface-subtle px-3 py-1.5 text-xs">
+                <span className="text-ink-secondary mr-2">Weight Change:</span>
                 <span
                   className={`font-mono font-bold tabular-nums ${
                     weightDeltaKg < 0
-                      ? 'text-emerald-400'
+                      ? 'text-accent-text'
                       : weightDeltaKg > 0
-                      ? 'text-amber-400'
-                      : 'text-zinc-200'
+                      ? 'text-amber-500'
+                      : 'text-ink'
                   }`}
                 >
                   {weightDeltaKg > 0 ? `+${weightDeltaKg.toFixed(1)}` : weightDeltaKg.toFixed(1)} kg
@@ -313,13 +372,23 @@ export const ProgressPhotosPanel: React.FC<ProgressPhotosPanelProps> = ({
           </div>
 
           {loading ? (
-            <div className="h-72 rounded-xl border border-zinc-800 bg-zinc-950/60 animate-pulse" />
+            <div className="h-72 rounded-xl border border-hairline bg-surface-subtle animate-pulse" />
+          ) : photos.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-hairline bg-surface-subtle p-8 text-center">
+              <Camera className="mx-auto h-7 w-7 text-ink-muted mb-2" />
+              <p className="text-sm font-medium text-ink">
+                No shared progress photos yet.
+              </p>
+              <p className="mt-1 text-xs text-ink-secondary">
+                Clients choose which check-in photos to share from the app.
+              </p>
+            </div>
           ) : anglePhotos.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-zinc-800 bg-zinc-950/50 p-8 text-center">
-              <Camera className="mx-auto h-7 w-7 text-zinc-600 mb-2" />
-              <p className="text-sm font-medium text-zinc-300">No {angle} photos uploaded yet</p>
-              <p className="mt-1 text-xs text-zinc-500">
-                Use &ldquo;Request Progress Photos&rdquo; above to prompt {client.full_name || 'your client'} for a check-in.
+            <div className="rounded-xl border border-dashed border-hairline bg-surface-subtle p-8 text-center">
+              <Camera className="mx-auto h-7 w-7 text-ink-muted mb-2" />
+              <p className="text-sm font-medium text-ink">No shared {angle} photos yet</p>
+              <p className="mt-1 text-xs text-ink-secondary">
+                Clients choose which check-in photos to share from the app.
               </p>
             </div>
           ) : (
@@ -332,15 +401,24 @@ export const ProgressPhotosPanel: React.FC<ProgressPhotosPanelProps> = ({
               ].map((slot) => {
                 const p = slot.photo
                 if (!p) return null
-                const url = signedUrls[p.storage_path]
+                const url = blobUrls[p.id]
+                const handleExportBlob = () => {
+                  if (!url || !p.testimonial_consent) return
+                  const link = document.createElement('a')
+                  link.href = url
+                  link.download = `progress-${p.angle}-${p.check_in_date}.jpg`
+                  document.body.appendChild(link)
+                  link.click()
+                  document.body.removeChild(link)
+                }
                 return (
-                  <div key={slot.label} className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 space-y-3">
-                    <div className="flex items-center justify-between gap-2">
+                  <div key={slot.label} className="rounded-xl border border-hairline bg-surface-subtle p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <select
                         value={slot.value}
                         onChange={(e) => slot.onChange(e.target.value)}
                         aria-label={slot.label}
-                        className="rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs font-semibold text-zinc-200 focus:border-emerald-500 focus:outline-none"
+                        className="rounded-lg border border-input-border bg-input px-2.5 py-1.5 text-xs font-semibold tabular-nums text-ink focus:border-accent focus:outline-none"
                       >
                         {anglePhotos.map((opt) => (
                           <option key={opt.id} value={opt.id}>
@@ -350,41 +428,55 @@ export const ProgressPhotosPanel: React.FC<ProgressPhotosPanelProps> = ({
                         ))}
                       </select>
 
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${
-                          p.social_sharing_consent
-                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                            : 'border-zinc-700 bg-zinc-900 text-zinc-400'
-                        }`}
-                      >
-                        {p.social_sharing_consent ? (
+                      {p.testimonial_consent ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-accent-border bg-accent-soft px-2.5 py-0.5 text-[10px] font-semibold text-accent-text">
                           <ShieldCheck className="h-3 w-3" />
-                        ) : (
+                          Testimonial consent granted
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-hairline bg-surface px-2.5 py-0.5 text-[10px] font-semibold text-ink-secondary">
                           <Lock className="h-3 w-3" />
-                        )}
-                        {p.social_sharing_consent ? 'Shareable' : 'Private Only'}
-                      </span>
+                          View-only: client has not enabled testimonial export
+                        </span>
+                      )}
                     </div>
 
-                    <div className="aspect-[3/4] w-full overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900">
+                    <div
+                      onContextMenu={(e) => e.preventDefault()}
+                      className="aspect-[3/4] w-full overflow-hidden rounded-xl border border-hairline bg-surface select-none"
+                    >
                       {url ? (
                         <img
                           src={url}
                           alt={`${p.angle} check-in on ${p.check_in_date}`}
-                          className="h-full w-full object-cover"
+                          draggable={false}
+                          onContextMenu={(e) => e.preventDefault()}
+                          className="h-full w-full object-cover select-none"
                         />
                       ) : (
-                        <div className="flex h-full items-center justify-center text-xs text-zinc-500">
+                        <div className="flex h-full items-center justify-center text-xs text-ink-muted">
                           Image unavailable
                         </div>
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between text-xs text-zinc-400">
+                    <div className="flex items-center justify-between gap-2 text-xs text-ink-secondary">
                       <span className="tabular-nums">{formatUkDate(p.check_in_date)}</span>
-                      <span className="font-mono font-semibold text-zinc-200 tabular-nums">
-                        {p.weight_kg !== null ? `${Number(p.weight_kg).toFixed(1)} kg` : 'No weight'}
-                      </span>
+                      <div className="flex items-center gap-2.5">
+                        <span className="font-mono font-semibold text-ink tabular-nums">
+                          {p.weight_kg !== null ? `${Number(p.weight_kg).toFixed(1)} kg` : 'No weight'}
+                        </span>
+                        {p.testimonial_consent && url ? (
+                          <button
+                            type="button"
+                            onClick={handleExportBlob}
+                            className="inline-flex items-center gap-1 rounded-lg border border-accent-border bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-accent-text hover:bg-accent hover:text-on-accent transition-colors"
+                          >
+                            <Download className="h-3 w-3" />
+                            <span>Download / Export</span>
+                          </button>
+                        ) : null}
+                      </div>
                     </div>
                   </div>
                 )
@@ -395,14 +487,14 @@ export const ProgressPhotosPanel: React.FC<ProgressPhotosPanelProps> = ({
       )}
 
       {showRequestModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900 p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-md rounded-xl border border-hairline bg-surface p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-white">Request Progress Photos</h3>
+              <h3 className="text-base font-bold text-ink">Request Progress Photos</h3>
               <button
                 type="button"
                 onClick={() => setShowRequestModal(false)}
-                className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white"
+                className="rounded-lg p-1 text-ink-secondary hover:bg-surface-subtle hover:text-ink transition-colors"
                 aria-label="Close modal"
               >
                 <X className="h-4 w-4" />
@@ -411,19 +503,19 @@ export const ProgressPhotosPanel: React.FC<ProgressPhotosPanelProps> = ({
 
             <form onSubmit={handleSubmitRequest} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
                   Optional Due Date
                 </label>
                 <input
                   type="date"
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-lg border border-input-border bg-input px-3 py-2 text-xs tabular-nums text-ink focus:border-accent focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
                   Coach Note (optional, max 280 chars)
                 </label>
                 <textarea
@@ -432,29 +524,29 @@ export const ProgressPhotosPanel: React.FC<ProgressPhotosPanelProps> = ({
                   maxLength={280}
                   rows={3}
                   placeholder="e.g. Morning fasted check-in before Sunday review."
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-lg border border-input-border bg-input px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
                 />
-                <div className="mt-1 text-right text-[11px] text-zinc-500 tabular-nums">
+                <div className="mt-1 text-right text-[11px] text-ink-muted tabular-nums">
                   {note.length}/280
                 </div>
               </div>
 
               {requestError && (
-                <p className="text-xs text-rose-400">{requestError}</p>
+                <p className="text-xs text-rose-500">{requestError}</p>
               )}
 
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowRequestModal(false)}
-                  className="rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-700"
+                  className="rounded-lg border border-hairline bg-surface-subtle px-4 py-2 text-xs font-semibold text-ink-secondary hover:text-ink transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submittingRequest}
-                  className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50"
+                  className="rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-50 transition-colors"
                 >
                   {submittingRequest ? 'Sending...' : 'Send Request'}
                 </button>

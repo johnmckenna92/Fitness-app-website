@@ -57,8 +57,8 @@ export const AdminRoute: React.FC<AdminRouteProps> = ({ children }) => {
 
   if (loading || mfaChecking) {
     return (
-      <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 flex flex-col items-center justify-center text-zinc-500 dark:text-zinc-400">
-        <Loader2 className="w-8 h-8 animate-spin text-emerald-500 mb-4" />
+      <div className="min-h-screen bg-canvas flex flex-col items-center justify-center text-ink-secondary">
+        <Loader2 className="w-8 h-8 animate-spin text-accent-text mb-4" />
         <p className="text-sm font-medium tracking-wide">Verifying administrative clearance...</p>
       </div>
     )
@@ -75,30 +75,30 @@ export const AdminRoute: React.FC<AdminRouteProps> = ({ children }) => {
 
   if (REQUIRE_ADMIN_MFA && !mfaVerified) {
     return (
-      <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 flex items-center justify-center px-4">
-        <div className="max-w-md w-full rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-8 text-center space-y-5 shadow-sm">
+      <div className="min-h-screen bg-canvas flex items-center justify-center px-4 text-ink">
+        <div className="max-w-md w-full rounded-2xl border border-hairline bg-surface p-8 text-center space-y-5">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-500">
             <Lock className="h-6 w-6" />
           </div>
           <div className="space-y-2">
-            <h1 className="text-lg font-bold text-zinc-900 dark:text-white">
+            <h1 className="text-lg font-bold text-ink">
               Two-Factor Authentication Required
             </h1>
-            <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+            <p className="text-xs leading-relaxed text-ink-secondary">
               Platform control plane access requires an elevated assurance level (AAL2). Please complete multi-factor verification in your security settings before proceeding.
             </p>
           </div>
           <div className="flex items-center justify-center gap-3 pt-2">
             <Link
               to="/trainer-dashboard/settings"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-on-accent hover:bg-accent-hover transition-colors"
             >
               <ShieldAlert className="h-4 w-4" />
               <span>Security Settings</span>
             </Link>
             <Link
               to="/"
-              className="inline-flex items-center rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+              className="inline-flex items-center rounded-xl border border-hairline bg-surface-subtle px-4 py-2 text-xs font-medium text-ink-secondary hover:text-ink hover:border-strong transition-colors"
             >
               Return Home
             </Link>

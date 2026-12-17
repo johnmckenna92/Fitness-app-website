@@ -50,6 +50,16 @@ interface MonthlyReviewPanelProps {
   client: Profile
 }
 
+function getCurrentUkMonthStart(): string {
+  const ukDate = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/London',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
+  return `${ukDate.slice(0, 7)}-01`
+}
+
 function formatUkMonthLabel(monthStartDate: string): string {
   const dt = new Date(`${monthStartDate}T12:00:00Z`)
   if (Number.isNaN(dt.getTime())) return monthStartDate
@@ -94,10 +104,12 @@ export const MonthlyReviewPanel: React.FC<MonthlyReviewPanelProps> = ({ client }
     async function loadReviews() {
       setLoading(true)
       try {
+        const currentUkMonthStart = getCurrentUkMonthStart()
         const { data, error } = await supabase
           .from('monthly_reviews')
           .select('*')
           .eq('user_id', client.id)
+          .lt('month_start_date', currentUkMonthStart)
           .order('month_start_date', { ascending: false })
           .limit(12)
 
@@ -199,15 +211,15 @@ export const MonthlyReviewPanel: React.FC<MonthlyReviewPanelProps> = ({ client }
   )
   if (isDeactivated) {
     return (
-      <section className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6">
+      <section className="rounded-xl border border-hairline bg-surface p-6">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h2 className="text-lg font-bold text-white">Monthly MacroStack Review</h2>
-            <p className="text-xs text-zinc-400 mt-1">
+            <h2 className="text-lg font-bold text-ink">Monthly MacroStack Review</h2>
+            <p className="text-xs text-ink-secondary mt-1">
               This client link is deactivated. Monthly statement access is disabled while unlinked.
             </p>
           </div>
-          <span className="rounded-full border border-zinc-700 bg-zinc-800 px-3 py-1 text-xs font-semibold text-zinc-400">
+          <span className="rounded-full border border-hairline bg-surface-subtle px-3 py-1 text-xs font-semibold text-ink-secondary">
             Archived
           </span>
         </div>
@@ -217,27 +229,27 @@ export const MonthlyReviewPanel: React.FC<MonthlyReviewPanelProps> = ({ client }
 
   if (!hasConsent) {
     return (
-      <section className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 backdrop-blur space-y-4">
-        <div className="flex items-center justify-between gap-3 pb-4 border-b border-zinc-800">
+      <section className="rounded-xl border border-hairline bg-surface p-6 space-y-4">
+        <div className="flex items-center justify-between gap-3 pb-4 border-b border-hairline">
           <div className="flex items-center space-x-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent-text border border-accent-border">
               <CalendarRange className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-base font-semibold text-white">Monthly MacroStack Review</h3>
-              <p className="text-xs text-zinc-400">
+              <h3 className="text-base font-semibold text-ink">Monthly MacroStack Review</h3>
+              <p className="text-xs text-ink-secondary">
                 Monthly consistency statements, top meals, and next-month focus
               </p>
             </div>
           </div>
-          <span className="rounded-full bg-zinc-800 px-2.5 py-0.5 text-[10px] font-semibold text-zinc-400 border border-zinc-700">
+          <span className="rounded-full bg-surface-subtle px-2.5 py-0.5 text-[10px] font-semibold text-ink-secondary border border-hairline">
             Consent Pending
           </span>
         </div>
-        <div className="rounded-xl border border-dashed border-zinc-800 bg-zinc-900/40 p-8 text-center">
-          <Lock className="mx-auto h-7 w-7 text-zinc-500 mb-2.5" />
-          <p className="text-sm font-semibold text-zinc-200">Awaiting client data-sharing consent</p>
-          <p className="mt-1 text-xs text-zinc-400 max-w-md mx-auto">
+        <div className="rounded-xl border border-dashed border-hairline bg-surface-subtle p-8 text-center">
+          <Lock className="mx-auto h-7 w-7 text-ink-muted mb-2.5" />
+          <p className="text-sm font-semibold text-ink">Awaiting client data-sharing consent</p>
+          <p className="mt-1 text-xs text-ink-secondary max-w-md mx-auto">
             Monthly statements remain private until {client.full_name || 'the athlete'} grants explicit data-sharing consent in the mobile app.
           </p>
         </div>
@@ -251,56 +263,56 @@ export const MonthlyReviewPanel: React.FC<MonthlyReviewPanelProps> = ({ client }
       : '—'
 
   return (
-    <section className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 backdrop-blur space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-zinc-800">
+    <section className="rounded-xl border border-hairline bg-surface p-6 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-hairline">
         <div className="flex items-center space-x-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent-text border border-accent-border">
             <CalendarRange className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-white">Monthly MacroStack Review</h3>
-            <p className="text-xs text-zinc-400">
+            <h3 className="text-base font-semibold text-ink">Monthly MacroStack Review</h3>
+            <p className="text-xs text-ink-secondary">
               Deterministic monthly statement &amp; consistency overview
             </p>
           </div>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/20">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-0.5 text-[10px] font-semibold text-accent-text border border-accent-border">
           <ShieldCheck className="h-3 w-3" />
           <span>Consented</span>
         </span>
       </div>
 
       {loading ? (
-        <div className="h-56 rounded-xl border border-zinc-800 bg-zinc-900/40 animate-pulse" />
+        <div className="h-56 rounded-xl border border-hairline bg-surface-subtle animate-pulse" />
       ) : !selectedReview ? (
-        <div className="rounded-xl border border-dashed border-zinc-800 bg-zinc-950 p-8 text-center">
-          <CalendarRange className="mx-auto h-7 w-7 text-zinc-600 mb-2" />
-          <p className="text-sm font-medium text-zinc-300">No unlocked monthly statement yet</p>
-          <p className="mt-1 text-xs text-zinc-500">
-            Statements unlock once {client.full_name || 'the athlete'} logs at least 10 days in a calendar month and opens their Monthly Review.
+        <div className="rounded-xl border border-dashed border-hairline bg-surface-subtle p-8 text-center">
+          <CalendarRange className="mx-auto h-7 w-7 text-ink-muted mb-2" />
+          <p className="text-sm font-medium text-ink">No unlocked monthly statement yet</p>
+          <p className="mt-1 text-xs text-ink-secondary">
+            Completed-month statements unlock on the 1st of the following month once {client.full_name || 'the athlete'} logs at least 10 days.
           </p>
         </div>
       ) : (
         <div className="space-y-5">
           {/* Month Switcher */}
-          <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2">
+          <div className="flex items-center justify-between rounded-xl border border-hairline bg-surface-subtle px-3 py-2">
             <button
               type="button"
               disabled={selectedIndex >= reviews.length - 1}
               onClick={() => setSelectedIndex((idx) => Math.min(reviews.length - 1, idx + 1))}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-200 hover:border-emerald-500/40 disabled:opacity-35"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-hairline bg-surface text-ink hover:border-accent-border disabled:opacity-35 transition-colors"
               aria-label="Previous month"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <span className="text-sm font-semibold text-white">
+            <span className="text-sm font-semibold tabular-nums text-ink">
               {formatUkMonthLabel(selectedReview.month_start_date)}
             </span>
             <button
               type="button"
               disabled={selectedIndex <= 0}
               onClick={() => setSelectedIndex((idx) => Math.max(0, idx - 1))}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-200 hover:border-emerald-500/40 disabled:opacity-35"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-hairline bg-surface text-ink hover:border-accent-border disabled:opacity-35 transition-colors"
               aria-label="Next month"
             >
               <ChevronRight className="h-4 w-4" />
@@ -308,54 +320,54 @@ export const MonthlyReviewPanel: React.FC<MonthlyReviewPanelProps> = ({ client }
           </div>
           {/* Headline */}
           {selectedReview.headline ? (
-            <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
-              <p className="text-sm leading-relaxed text-zinc-200">{selectedReview.headline}</p>
+            <div className="rounded-xl border border-accent-border bg-accent-soft p-4">
+              <p className="text-sm leading-relaxed text-ink">{selectedReview.headline}</p>
             </div>
           ) : null}
 
           {/* Core Statement KPIs */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 text-xs">
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-              <span className="text-zinc-400">Consistency</span>
-              <div className="mt-1 font-mono text-lg font-bold text-emerald-400">
+            <div className="rounded-xl border border-hairline bg-surface-subtle p-3">
+              <span className="text-ink-secondary">Consistency</span>
+              <div className="mt-1 font-mono tabular-nums text-lg font-bold text-accent-text">
                 {selectedReview.consistency_pct}%
               </div>
-              <span className="text-[11px] text-zinc-500">
+              <span className="text-[11px] tabular-nums text-ink-muted">
                 {selectedReview.on_track_days} / {selectedReview.days_logged} On-Track Days
               </span>
             </div>
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-              <span className="text-zinc-400">Protein Days Hit</span>
-              <div className="mt-1 font-mono text-lg font-bold text-white">
+            <div className="rounded-xl border border-hairline bg-surface-subtle p-3">
+              <span className="text-ink-secondary">Protein Days Hit</span>
+              <div className="mt-1 font-mono tabular-nums text-lg font-bold text-ink">
                 {selectedReview.protein_hit_days}
               </div>
-              <span className="text-[11px] text-zinc-500">of {selectedReview.days_logged} logged days</span>
+              <span className="text-[11px] tabular-nums text-ink-muted">of {selectedReview.days_logged} logged days</span>
             </div>
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-              <span className="text-zinc-400">Longest Streak</span>
-              <div className="mt-1 font-mono text-lg font-bold text-white">
+            <div className="rounded-xl border border-hairline bg-surface-subtle p-3">
+              <span className="text-ink-secondary">Longest Streak</span>
+              <div className="mt-1 font-mono tabular-nums text-lg font-bold text-ink">
                 {selectedReview.longest_streak_days}d
               </div>
             </div>
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-              <span className="text-zinc-400">Avg Daily Intake</span>
-              <div className="mt-1 font-mono text-lg font-bold text-white">
+            <div className="rounded-xl border border-hairline bg-surface-subtle p-3">
+              <span className="text-ink-secondary">Avg Daily Intake</span>
+              <div className="mt-1 font-mono tabular-nums text-lg font-bold text-ink">
                 {selectedReview.avg_calories.toLocaleString('en-GB')} kcal
               </div>
-              <span className="text-[11px] text-zinc-500">{selectedReview.avg_protein}g protein</span>
+              <span className="text-[11px] tabular-nums text-ink-muted">{selectedReview.avg_protein}g protein</span>
             </div>
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-              <span className="text-zinc-400">Weight Delta</span>
-              <div className="mt-1 font-mono text-lg font-bold text-white">{weightDeltaLabel}</div>
+            <div className="rounded-xl border border-hairline bg-surface-subtle p-3">
+              <span className="text-ink-secondary">Weight Delta</span>
+              <div className="mt-1 font-mono tabular-nums text-lg font-bold text-ink">{weightDeltaLabel}</div>
             </div>
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-              <span className="text-zinc-400">Strongest / Trickiest</span>
-              <div className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-white">
-                <TrendingUp className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+            <div className="rounded-xl border border-hairline bg-surface-subtle p-3">
+              <span className="text-ink-secondary">Strongest / Trickiest</span>
+              <div className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-ink">
+                <TrendingUp className="h-3.5 w-3.5 text-accent-text shrink-0" />
                 <span className="truncate">{selectedReview.strongest_day_label || '—'}</span>
               </div>
               {selectedReview.trickiest_day_label ? (
-                <span className="text-[11px] text-amber-400">
+                <span className="text-[11px] text-amber-500">
                   Trickiest: {selectedReview.trickiest_day_label}
                 </span>
               ) : null}
@@ -364,26 +376,26 @@ export const MonthlyReviewPanel: React.FC<MonthlyReviewPanelProps> = ({ client }
 
           {/* Opt-In Activity Rollup */}
           {shareActivity && activitySummary && (activitySummary.avgSteps > 0 || activitySummary.workouts > 0) ? (
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 flex flex-wrap items-center justify-between gap-4 text-xs">
-              <div className="flex items-center gap-2 text-zinc-200 font-semibold">
-                <Activity className="h-4 w-4 text-emerald-400" />
+            <div className="rounded-xl border border-hairline bg-surface-subtle p-4 flex flex-wrap items-center justify-between gap-4 text-xs">
+              <div className="flex items-center gap-2 text-ink font-semibold">
+                <Activity className="h-4 w-4 text-accent-text" />
                 <span>Shared Monthly Activity</span>
               </div>
-              <div className="flex items-center gap-6 font-mono">
-                <span className="text-zinc-300">
-                  Avg Steps: <strong className="text-white">{activitySummary.avgSteps.toLocaleString('en-GB')}</strong>
+              <div className="flex items-center gap-6 font-mono tabular-nums">
+                <span className="text-ink-secondary">
+                  Avg Steps: <strong className="text-ink">{activitySummary.avgSteps.toLocaleString('en-GB')}</strong>
                 </span>
-                <span className="text-zinc-300">
-                  Workouts: <strong className="text-white">{activitySummary.workouts}</strong> ({activitySummary.workoutMinutes} min)
+                <span className="text-ink-secondary">
+                  Workouts: <strong className="text-ink">{activitySummary.workouts}</strong> ({activitySummary.workoutMinutes} min)
                 </span>
               </div>
             </div>
           ) : null}
           {/* Top Meals & Skipped Items */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                <Flame className="h-3.5 w-3.5 text-emerald-400" />
+            <div className="rounded-xl border border-hairline bg-surface-subtle p-4 space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-semibold text-ink">
+                <Flame className="h-3.5 w-3.5 text-accent-text" />
                 <span>Most-Logged Meals</span>
               </div>
               {topMeals.length > 0 ? (
@@ -391,27 +403,27 @@ export const MonthlyReviewPanel: React.FC<MonthlyReviewPanelProps> = ({ client }
                   {topMeals.map((meal, idx) => (
                     <li
                       key={`${meal.name}-${idx}`}
-                      className="flex items-center justify-between gap-3 rounded-lg border border-zinc-800/80 bg-zinc-900/50 px-3 py-2 text-xs"
+                      className="flex items-center justify-between gap-3 rounded-lg border border-hairline bg-surface px-3 py-2 text-xs"
                     >
                       <div className="min-w-0">
-                        <p className="font-medium text-zinc-200 truncate">{meal.name}</p>
-                        <p className="text-[11px] text-zinc-500">
+                        <p className="font-medium text-ink truncate">{meal.name}</p>
+                        <p className="text-[11px] tabular-nums text-ink-secondary">
                           {meal.avg_calories} kcal · {meal.avg_protein}g protein avg
                         </p>
                       </div>
-                      <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-400 shrink-0">
+                      <span className="rounded-full bg-accent-soft border border-accent-border px-2 py-0.5 font-mono tabular-nums text-[11px] font-semibold text-accent-text shrink-0">
                         {meal.count}x
                       </span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-xs text-zinc-500">No recurring meals logged this month.</p>
+                <p className="text-xs text-ink-muted">No recurring meals logged this month.</p>
               )}
             </div>
 
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 space-y-2.5">
-              <span className="text-xs font-semibold text-white block">
+            <div className="rounded-xl border border-hairline bg-surface-subtle p-4 space-y-2.5">
+              <span className="text-xs font-semibold text-ink block">
                 Skipped Slots &amp; Passed Recipes
               </span>
               {skippedMeals.length > 0 ? (
@@ -419,22 +431,22 @@ export const MonthlyReviewPanel: React.FC<MonthlyReviewPanelProps> = ({ client }
                   {skippedMeals.map((item, idx) => (
                     <li
                       key={`${item.kind}-${item.label}-${idx}`}
-                      className="flex items-center justify-between gap-3 rounded-lg border border-zinc-800/80 bg-zinc-900/50 px-3 py-2 text-xs"
+                      className="flex items-center justify-between gap-3 rounded-lg border border-hairline bg-surface px-3 py-2 text-xs"
                     >
                       <div className="min-w-0">
-                        <p className="font-medium text-zinc-200 truncate">{item.label}</p>
-                        <p className="text-[11px] text-zinc-500">
+                        <p className="font-medium text-ink truncate">{item.label}</p>
+                        <p className="text-[11px] text-ink-secondary">
                           {item.kind === 'slot' ? 'Unlogged meal slot' : 'Passed in discovery'}
                         </p>
                       </div>
-                      <span className="font-mono text-[11px] font-semibold text-zinc-400 shrink-0">
+                      <span className="font-mono tabular-nums text-[11px] font-semibold text-ink-secondary shrink-0">
                         {item.count}x
                       </span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-xs text-zinc-500">No skipped slots or passed recipes recorded.</p>
+                <p className="text-xs text-ink-muted">No skipped slots or passed recipes recorded.</p>
               )}
             </div>
           </div>
@@ -442,17 +454,17 @@ export const MonthlyReviewPanel: React.FC<MonthlyReviewPanelProps> = ({ client }
           {/* Since Day One & Next Month's Focus */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {sinceDayOne ? (
-              <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 space-y-1.5">
-                <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400">
+              <div className="rounded-xl border border-accent-border bg-accent-soft p-4 space-y-1.5">
+                <div className="flex items-center gap-2 text-xs font-semibold text-accent-text">
                   <Award className="h-4 w-4" />
-                  <span>Since Day One ({sinceDayOne.months_active} months)</span>
+                  <span>Since Day One (<span className="tabular-nums">{sinceDayOne.months_active}</span> months)</span>
                 </div>
-                <p className="text-xs text-zinc-300">
+                <p className="text-xs text-ink-secondary">
                   Started {formatUkMonthLabel(sinceDayOne.first_month)} ·{' '}
-                  <span className="font-mono">{sinceDayOne.total_days_logged}</span> total logged days
+                  <span className="font-mono tabular-nums text-ink">{sinceDayOne.total_days_logged}</span> total logged days
                 </p>
                 {sinceDayOne.total_weight_delta_kg !== null ? (
-                  <p className="text-xs font-mono font-semibold text-emerald-300">
+                  <p className="text-xs font-mono tabular-nums font-semibold text-accent-text">
                     Cumulative weight change:{' '}
                     {sinceDayOne.total_weight_delta_kg > 0 ? '+' : ''}
                     {Number(sinceDayOne.total_weight_delta_kg).toFixed(1)} kg
@@ -461,20 +473,20 @@ export const MonthlyReviewPanel: React.FC<MonthlyReviewPanelProps> = ({ client }
               </div>
             ) : null}
 
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 space-y-1.5">
+            <div className="rounded-xl border border-hairline bg-surface-subtle p-4 space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                  <Target className="h-4 w-4 text-emerald-400" />
+                <div className="flex items-center gap-2 text-xs font-semibold text-ink">
+                  <Target className="h-4 w-4 text-accent-text" />
                   <span>Next Month&apos;s Focus: {nextFocus.title || 'Keep rhythm steady'}</span>
                 </div>
                 {nextFocus.metric_label ? (
-                  <span className="rounded-full bg-zinc-800 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300 border border-zinc-700">
+                  <span className="rounded-full bg-surface px-2 py-0.5 font-mono tabular-nums text-[10px] font-semibold text-accent-text border border-hairline">
                     {nextFocus.metric_label}
                   </span>
                 ) : null}
               </div>
               {nextFocus.detail ? (
-                <p className="text-xs leading-relaxed text-zinc-400">{nextFocus.detail}</p>
+                <p className="text-xs leading-relaxed text-ink-secondary">{nextFocus.detail}</p>
               ) : null}
             </div>
           </div>

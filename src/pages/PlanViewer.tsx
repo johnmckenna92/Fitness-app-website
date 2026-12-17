@@ -53,24 +53,23 @@ export const PlanViewer: React.FC = () => {
 
   const handleReturn = () => {
     if (clientId) {
-      navigate(`/trainer-dashboard/client/${clientId}`)
+      navigate(`/client/${clientId}`)
     } else {
-      navigate('/trainer-dashboard')
+      navigate('/roster')
     }
   }
 
   // Loading State
   if (loading) {
     return (
-      <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-zinc-950 text-white">
+      <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-canvas text-ink">
         <div className="relative flex items-center justify-center">
-          <div className="absolute w-20 h-20 rounded-full bg-emerald-500/20 animate-ping" />
-          <Loader2 className="w-10 h-10 text-emerald-500 animate-spin relative z-10" />
+          <Loader2 className="w-10 h-10 text-accent-text animate-spin relative z-10" />
         </div>
-        <p className="mt-6 text-sm font-semibold tracking-wider text-emerald-400 uppercase animate-pulse">
+        <p className="mt-6 text-sm font-semibold tracking-wider text-accent-text uppercase">
           Generating Secure Access Link...
         </p>
-        <p className="mt-1 text-xs text-zinc-500">MacroStack Secure Document Vault</p>
+        <p className="mt-1 text-xs text-ink-muted">MacroStack Secure Document Vault</p>
       </div>
     )
   }
@@ -78,26 +77,26 @@ export const PlanViewer: React.FC = () => {
   // Expired / Error State
   if (error || !signedUrl) {
     return (
-      <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-zinc-950 p-6 text-center text-zinc-100">
-        <div className="w-16 h-16 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center mb-6 shadow-xl relative">
+      <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-canvas p-6 text-center text-ink">
+        <div className="w-16 h-16 rounded-xl bg-surface border border-hairline flex items-center justify-center mb-6">
           <div className="w-10 h-10 rounded-full bg-rose-500/10 flex items-center justify-center">
             <ShieldAlert className="w-6 h-6 text-rose-500" />
           </div>
         </div>
 
-        <h1 className="text-2xl font-bold tracking-tight text-white mb-2">
+        <h1 className="text-2xl font-bold tracking-tight text-ink mb-2">
           This secure link has expired.
         </h1>
-        <p className="text-sm text-zinc-400 max-w-sm mb-8 leading-relaxed">
-          For athlete privacy, signed access tokens are temporary and expire after 60 seconds. Please return to the dashboard to refresh or open a new link.
+        <p className="text-sm text-ink-secondary max-w-sm mb-8 leading-relaxed">
+          For athlete privacy, signed access tokens are temporary and expire after 60 seconds. Please return to the workspace to refresh or open a new link.
         </p>
 
         <button
           onClick={handleReturn}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm transition-all duration-200 shadow-lg shadow-emerald-500/10 cursor-pointer"
+          className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-on-accent font-semibold text-sm transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Return to Dashboard</span>
+          <span>Return to Workspace</span>
         </button>
       </div>
     )
@@ -105,33 +104,33 @@ export const PlanViewer: React.FC = () => {
 
   // Success State
   return (
-    <div className="fixed inset-0 z-50 bg-zinc-950 flex flex-col">
+    <div className="fixed inset-0 z-50 bg-canvas flex flex-col">
       {/* Top Bar */}
-      <div className="h-14 px-4 bg-zinc-900/90 backdrop-blur border-b border-zinc-800 flex items-center justify-between gap-4 shrink-0">
+      <div className="h-14 px-4 bg-surface border-b border-hairline flex items-center justify-between gap-4 shrink-0">
         <div className="flex items-center gap-3 overflow-hidden">
           <button
             onClick={handleReturn}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium transition cursor-pointer"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-subtle border border-hairline hover:border-strong text-ink text-xs font-medium transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Dashboard</span>
+            <span>Workspace</span>
           </button>
-          <div className="h-4 w-px bg-zinc-800 hidden sm:block" />
+          <div className="h-4 w-px bg-hairline hidden sm:block" />
           <div className="truncate">
-            <span className="text-xs text-zinc-400 block truncate">{fileName}</span>
+            <span className="text-xs text-ink-secondary block truncate">{fileName}</span>
           </div>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-medium bg-accent-soft text-accent-text border border-accent-border">
+            <span className="w-1.5 h-1.5 rounded-full bg-accent" />
             Secure Session Active
           </span>
         </div>
       </div>
 
       {/* Embedded Iframe */}
-      <div className="flex-1 w-full bg-zinc-950 overflow-hidden">
+      <div className="flex-1 w-full bg-canvas overflow-hidden">
         <iframe
           src={signedUrl}
           title={fileName || 'Prescribed Plan Viewer'}

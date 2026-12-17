@@ -1,45 +1,71 @@
 import { useState, useEffect, useCallback } from 'react'
 
-export type ThemeMode = 'light' | 'dark' | 'system'
+export type ThemeMode = 'light' | 'obsidian-dark' | 'high-contrast' | 'system'
+export type ResolvedTheme = 'light' | 'obsidian-dark' | 'high-contrast'
 
 const STORAGE_KEY = 'macrostack_theme'
 const EVENT_NAME = 'macrostack_theme_change'
 
-function getInitialTheme(): ThemeMode {
-  if (typeof window === 'undefined') return 'dark'
-  const saved = localStorage.getItem(STORAGE_KEY) as ThemeMode | null
-  if (saved === 'light' || saved === 'dark' || saved === 'system') {
-    return saved
+function normaliseTheme(value: string | null): ThemeMode {
+  if (value === 'dark') return 'obsidian-dark'
+  if (value === 'light' || value === 'obsidian-dark' || value === 'high-contrast' || value === 'system') {
+    return value
   }
-  return 'dark'
+  return 'obsidian-dark'
 }
 
-function applyThemeToDOM(currentTheme: ThemeMode) {
-  if (typeof window === 'undefined') return
-  const root = document.documentElement
-  const isDark =
-    currentTheme === 'system'
-      ? window.matchMedia('(prefers-color-scheme: dark)').matches
-      : currentTheme === 'dark'
+export function resolveThemeMode(currentTheme: ThemeMode): ResolvedTheme {
+  if (currentTheme === 'system') {
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      return 'obsidian-dark'
+    }
+    return 'light'
+  }
+  return currentTheme
+}
 
-  if (isDark) {
-    root.classList.add('dark')
-    root.classList.remove('light')
-  } else {
+function getInitialTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'obsidian-dark'
+  const raw = localStorage.getItem(STORAGE_KEY)
+  const normalised = normaliseTheme(raw)
+  if (raw === 'dark') {
+    try {
+      localStorage.setItem(STORAGE_KEY, normalised)
+    } catch {
+      // ignore storage write errors
+    }
+  }
+  return normalised
+}
+
+function applyThemeToDOM(currentTheme: ThemeMode): ResolvedTheme {
+  const resolved = resolveThemeMode(currentTheme)
+  if (typeof window === 'undefined') return resolved
+
+  const root = document.documentElement
+  root.setAttribute('data-theme', resolved)
+
+  if (resolved === 'light') {
     root.classList.remove('dark')
     root.classList.add('light')
+  } else {
+    root.classList.add('dark')
+    root.classList.remove('light')
   }
+
+  return resolved
 }
 
 export function useTheme() {
   const [theme, setThemeState] = useState<ThemeMode>(getInitialTheme)
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() => resolveThemeMode(getInitialTheme()))
 
-  // Listen for sync events across components in the same tab
   useEffect(() => {
     const handleSync = (e: Event) => {
       const customEvent = e as CustomEvent<ThemeMode>
       if (customEvent.detail && customEvent.detail !== theme) {
         setThemeState(customEvent.detail)
+        setResolvedTheme(applyThemeToDOM(customEvent.detail))
       }
     }
 
@@ -47,9 +73,8 @@ export function useTheme() {
     return () => window.removeEventListener(EVENT_NAME, handleSync)
   }, [theme])
 
-  // Apply theme to DOM and setup system preference listener
   useEffect(() => {
-    applyThemeToDOM(theme)
+    setResolvedTheme(applyThemeToDOM(theme))
 
     try {
       localStorage.setItem(STORAGE_KEY, theme)
@@ -59,7 +84,7 @@ export function useTheme() {
 
     if (theme === 'system') {
       const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-      const handleChange = () => applyThemeToDOM('system')
+      const handleChange = () => setResolvedTheme(applyThemeToDOM('system'))
       mediaQuery.addEventListener('change', handleChange)
       return () => mediaQuery.removeEventListener('change', handleChange)
     }
@@ -67,7 +92,7 @@ export function useTheme() {
 
   const setTheme = useCallback((newTheme: ThemeMode) => {
     setThemeState(newTheme)
-    applyThemeToDOM(newTheme)
+    setResolvedTheme(applyThemeToDOM(newTheme))
     try {
       localStorage.setItem(STORAGE_KEY, newTheme)
     } catch {
@@ -76,6 +101,6 @@ export function useTheme() {
     window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: newTheme }))
   }, [])
 
-  return { theme, setTheme }
+  return { theme, resolvedTheme, setTheme }
 }
 

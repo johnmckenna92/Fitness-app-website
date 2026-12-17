@@ -78,22 +78,22 @@ export const AdjustTargetsModal: React.FC<Props> = ({ isOpen, onClose, clientId,
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/60 dark:bg-zinc-950/80 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xl p-6 text-left">
-        <div className="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
+      <div className="w-full max-w-md rounded-xl bg-surface border border-hairline p-6 text-left">
+        <div className="flex items-center justify-between pb-4 border-b border-hairline">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+            <div className="w-8 h-8 rounded-lg bg-accent-soft border border-accent-border flex items-center justify-center text-accent-text">
               <Sliders className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-zinc-900 dark:text-white">Adjust Targets</h2>
-              <p className="text-xs text-zinc-600 dark:text-zinc-400">Manually override client macros.</p>
+              <h2 className="text-base font-bold text-ink">Adjust Targets</h2>
+              <p className="text-xs text-ink-secondary">Manually override client macros.</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition"
+            className="p-1 rounded-lg text-ink-muted hover:text-ink transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -102,7 +102,7 @@ export const AdjustTargetsModal: React.FC<Props> = ({ isOpen, onClose, clientId,
         <form onSubmit={handleApply} className="space-y-4 mt-5">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
+              <label className="text-xs font-semibold text-ink-secondary flex items-center gap-1.5">
                 <Flame className="w-3.5 h-3.5 text-amber-500" />
                 Calories (kcal)
               </label>
@@ -112,13 +112,13 @@ export const AdjustTargetsModal: React.FC<Props> = ({ isOpen, onClose, clientId,
                 step="1"
                 value={calories}
                 onChange={(e) => setCalories(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm text-zinc-900 dark:text-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500/50 transition outline-none"
+                className="w-full px-3 py-2 rounded-lg bg-input border border-input-border text-sm tabular-nums text-ink focus:border-accent focus:outline-none transition-colors"
                 placeholder="2000"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
-                <Dumbbell className="w-3.5 h-3.5 text-emerald-500" />
+              <label className="text-xs font-semibold text-ink-secondary flex items-center gap-1.5">
+                <Dumbbell className="w-3.5 h-3.5 text-accent-text" />
                 Protein (g)
               </label>
               <input
@@ -127,12 +127,12 @@ export const AdjustTargetsModal: React.FC<Props> = ({ isOpen, onClose, clientId,
                 step="1"
                 value={protein}
                 onChange={(e) => setProtein(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm text-zinc-900 dark:text-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500/50 transition outline-none"
+                className="w-full px-3 py-2 rounded-lg bg-input border border-input-border text-sm tabular-nums text-ink focus:border-accent focus:outline-none transition-colors"
                 placeholder="150"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
+              <label className="text-xs font-semibold text-ink-secondary flex items-center gap-1.5">
                 <Wheat className="w-3.5 h-3.5 text-blue-500" />
                 Carbs (g)
               </label>
@@ -142,12 +142,12 @@ export const AdjustTargetsModal: React.FC<Props> = ({ isOpen, onClose, clientId,
                 step="1"
                 value={carbs}
                 onChange={(e) => setCarbs(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm text-zinc-900 dark:text-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500/50 transition outline-none"
+                className="w-full px-3 py-2 rounded-lg bg-input border border-input-border text-sm tabular-nums text-ink focus:border-accent focus:outline-none transition-colors"
                 placeholder="200"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
+              <label className="text-xs font-semibold text-ink-secondary flex items-center gap-1.5">
                 <Droplet className="w-3.5 h-3.5 text-pink-500" />
                 Fats (g)
               </label>
@@ -157,31 +157,31 @@ export const AdjustTargetsModal: React.FC<Props> = ({ isOpen, onClose, clientId,
                 step="1"
                 value={fats}
                 onChange={(e) => setFats(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm text-zinc-900 dark:text-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500/50 transition outline-none"
+                className="w-full px-3 py-2 rounded-lg bg-input border border-input-border text-sm tabular-nums text-ink focus:border-accent focus:outline-none transition-colors"
                 placeholder="60"
               />
             </div>
           </div>
 
           {error && (
-            <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-300 text-xs">
+            <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-500 text-xs">
               {error}
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-zinc-200 dark:border-zinc-800 mt-5">
+          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-hairline mt-5">
             <button
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+              className="px-3.5 py-2 rounded-lg text-xs font-semibold text-ink-secondary hover:bg-surface-subtle transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!isFormValid || saving}
-              className="px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition disabled:opacity-40 disabled:cursor-not-allowed bg-emerald-500 hover:bg-emerald-400 text-zinc-950"
+              className="px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed bg-accent hover:bg-accent-hover text-on-accent"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
               <span>{saving ? 'Saving...' : 'Save Targets'}</span>

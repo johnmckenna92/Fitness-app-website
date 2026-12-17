@@ -66,28 +66,28 @@ export const SuperAdminDashboard = () => {
     <>
       <SEO title="Platform Control & Super-Admin | MacroStack" description="Global platform telemetry, account governance, and operational controls." />
 
-      <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
+      <div className="min-h-screen bg-canvas text-ink">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-6">
             <div className="flex items-center space-x-4">
-              <Link to="/roster" className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
+              <Link to="/roster" className="flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-surface text-ink-secondary hover:text-ink hover:border-strong transition-colors">
                 <ArrowLeft className="h-5 w-5" />
               </Link>
               <div>
                 <div className="flex items-center gap-2">
-                  <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">Platform Super-Admin</h1>
+                  <h1 className="text-2xl font-bold tracking-tight text-ink">Platform Super-Admin</h1>
                   <span className="rounded-full bg-rose-500/10 px-2.5 py-0.5 text-xs font-semibold text-rose-500 border border-rose-500/20">Owner Security Clearance</span>
                 </div>
-                <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Manage account governance, complimentary trials, usage telemetry, and global platform controls.</p>
+                <p className="mt-1 text-xs text-ink-secondary">Manage account governance, complimentary trials, usage telemetry, and global platform controls.</p>
               </div>
             </div>
 
             <button
               type="button"
               onClick={() => setKillSwitchOpen(true)}
-              className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition ${
+              className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition-colors ${
                 aiEnabled
-                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20'
+                  ? 'border-accent-border bg-accent-soft text-accent-text hover:bg-accent-soft'
                   : 'border-rose-500/40 bg-rose-500/15 text-rose-500 hover:bg-rose-500/25'
               }`}
             >
@@ -95,32 +95,32 @@ export const SuperAdminDashboard = () => {
               <span>Smart Assistant: {aiEnabled ? 'Operational' : 'Paused'}</span>
             </button>
           </div>
-          {overviewError && <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-500">{overviewError}</div>}
+          {overviewError && <p className="text-xs text-rose-500">{overviewError}</p>}
 
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-4">
-              <span className="text-xs text-zinc-500 dark:text-zinc-400">Total Users</span>
-              <div className="mt-1 text-2xl font-bold text-zinc-900 dark:text-white">{overview ? overview.total_users : '-'}</div>
-              <p className="mt-0.5 text-[10px] text-zinc-500">Registered profiles</p>
+            <div className="rounded-2xl border border-hairline bg-surface p-4">
+              <span className="text-xs text-ink-secondary">Total Users</span>
+              <div className="mt-1 text-2xl font-bold text-ink tabular-nums">{overview ? overview.total_users : '-'}</div>
+              <p className="mt-0.5 text-[10px] text-ink-muted">Registered profiles</p>
             </div>
-            <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-4">
-              <span className="text-xs text-zinc-500 dark:text-zinc-400">Active Trials & Comps</span>
-              <div className="mt-1 text-2xl font-bold text-sky-500">{overview ? overview.active_trials : '-'}</div>
-              <p className="mt-0.5 text-[10px] text-zinc-500">Elevated tier access</p>
+            <div className="rounded-2xl border border-hairline bg-surface p-4">
+              <span className="text-xs text-ink-secondary">Active Trials &amp; Comps</span>
+              <div className="mt-1 text-2xl font-bold text-sky-500 tabular-nums">{overview ? overview.active_trials : '-'}</div>
+              <p className="mt-0.5 text-[10px] text-ink-muted">Elevated tier access</p>
             </div>
-            <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-4">
-              <span className="text-xs text-zinc-500 dark:text-zinc-400">Suspended Accounts</span>
-              <div className="mt-1 text-2xl font-bold text-rose-500">{overview ? overview.suspended_accounts : '-'}</div>
-              <p className="mt-0.5 text-[10px] text-zinc-500">Blocked from smart features</p>
+            <div className="rounded-2xl border border-hairline bg-surface p-4">
+              <span className="text-xs text-ink-secondary">Suspended Accounts</span>
+              <div className="mt-1 text-2xl font-bold text-rose-500 tabular-nums">{overview ? overview.suspended_accounts : '-'}</div>
+              <p className="mt-0.5 text-[10px] text-ink-muted">Blocked from smart features</p>
             </div>
-            <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-4">
-              <span className="text-xs text-zinc-500 dark:text-zinc-400">Today&apos;s Total Calls</span>
-              <div className="mt-1 text-2xl font-bold text-emerald-500">{overview ? overview.todays_total_calls : '-'}</div>
-              <p className="mt-0.5 text-[10px] text-zinc-500">UTC daily volume</p>
+            <div className="rounded-2xl border border-hairline bg-surface p-4">
+              <span className="text-xs text-ink-secondary">Today&apos;s Total Calls</span>
+              <div className="mt-1 text-2xl font-bold text-accent-text tabular-nums">{overview ? overview.todays_total_calls : '-'}</div>
+              <p className="mt-0.5 text-[10px] text-ink-muted">UTC daily volume</p>
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
+          <div className="flex flex-wrap gap-2 border-b border-hairline pb-3">
             {[
               { id: 'directory' as const, label: 'User Directory', icon: Users },
               { id: 'usage' as const, label: 'Usage Monitor', icon: Activity },
@@ -131,10 +131,10 @@ export const SuperAdminDashboard = () => {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
                   activeTab === tab.id
-                    ? 'bg-emerald-500 text-zinc-950'
-                    : 'border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                    ? 'bg-accent text-on-accent'
+                    : 'border border-hairline bg-surface text-ink-secondary hover:text-ink hover:border-strong'
                 }`}
               >
                 <tab.icon className="h-3.5 w-3.5" />

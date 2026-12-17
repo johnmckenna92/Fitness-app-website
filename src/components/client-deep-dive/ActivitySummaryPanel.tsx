@@ -36,23 +36,25 @@ export function ActivitySummaryPanel({ client }: { client: Profile }) {
       return
     }
     let active = true
-    setLoading(true)
-    ;(supabase as any)
-      .from('daily_activity_summaries')
-      .select(
-        'id, summary_date, steps_total, active_calories_kcal, workout_count, workout_minutes, workout_types, avg_heart_rate_bpm, max_heart_rate_bpm, resting_heart_rate_bpm, sleep_duration_minutes'
-      )
-      .eq('user_id', client.id)
-      .order('summary_date', { ascending: false })
-      .limit(14)
-      .then(({ data }: { data: DailyActivitySummaryRow[] | null }) => {
+    async function loadSummaries() {
+      setLoading(true)
+      try {
+        const { data } = await supabase
+          .from('daily_activity_summaries')
+          .select(
+            'id, summary_date, steps_total, active_calories_kcal, workout_count, workout_minutes, workout_types, avg_heart_rate_bpm, max_heart_rate_bpm, resting_heart_rate_bpm, sleep_duration_minutes'
+          )
+          .eq('user_id', client.id)
+          .order('summary_date', { ascending: false })
+          .limit(14)
         if (active && Array.isArray(data)) {
-          setRows(data)
+          setRows(data as DailyActivitySummaryRow[])
         }
-      })
-      .finally(() => {
+      } finally {
         if (active) setLoading(false)
-      })
+      }
+    }
+    void loadSummaries()
     return () => {
       active = false
     }
@@ -85,15 +87,15 @@ export function ActivitySummaryPanel({ client }: { client: Profile }) {
 
 
   return (
-    <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-5">
+    <section className="rounded-xl border border-hairline bg-surface p-6 space-y-5">
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-            <Activity className="h-5 w-5 text-emerald-400" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft border border-accent-border">
+            <Activity className="h-5 w-5 text-accent-text" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-white">Daily Activity &amp; Recovery Summaries</h2>
-            <p className="text-xs text-zinc-400">
+            <h2 className="text-base font-bold text-ink">Daily Activity &amp; Recovery Summaries</h2>
+            <p className="text-xs text-ink-secondary">
               Opt-in daily rollups shared by the athlete (raw sensor streams stay on-device).
             </p>
           </div>
@@ -101,51 +103,51 @@ export function ActivitySummaryPanel({ client }: { client: Profile }) {
       </div>
 
       {!hasConsent ? (
-        <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 text-xs text-zinc-400">
+        <div className="rounded-xl border border-hairline bg-surface-subtle p-4 text-xs text-ink-secondary">
           Client has not enabled daily activity summary sharing.
         </div>
       ) : loading ? (
-        <div className="h-24 rounded-xl bg-zinc-800/40 animate-pulse" />
+        <div className="h-24 rounded-xl bg-surface-subtle border border-hairline animate-pulse" />
       ) : rows.length === 0 ? (
-        <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 text-xs text-zinc-400">
+        <div className="rounded-xl border border-hairline bg-surface-subtle p-4 text-xs text-ink-secondary">
           Sharing is enabled, awaiting first daily summary sync from the mobile app.
         </div>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3.5">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                <Footprints className="h-3.5 w-3.5 text-emerald-400" /> 7d Avg Steps
+            <div className="rounded-xl border border-hairline bg-surface-subtle p-3.5">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                <Footprints className="h-3.5 w-3.5 text-accent-text" /> 7d Avg Steps
               </div>
-              <div className="mt-1 text-lg font-bold text-white tabular-nums">{avgSteps.toLocaleString()}</div>
+              <div className="mt-1 text-lg font-bold text-ink tabular-nums">{avgSteps.toLocaleString()}</div>
             </div>
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3.5">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                <Flame className="h-3.5 w-3.5 text-emerald-400" /> Active kcal / d
+            <div className="rounded-xl border border-hairline bg-surface-subtle p-3.5">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                <Flame className="h-3.5 w-3.5 text-accent-text" /> Active kcal / d
               </div>
-              <div className="mt-1 text-lg font-bold text-white tabular-nums">{avgActive} kcal</div>
+              <div className="mt-1 text-lg font-bold text-ink tabular-nums">{avgActive} kcal</div>
             </div>
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3.5">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                <Heart className="h-3.5 w-3.5 text-emerald-400" /> Resting HR
+            <div className="rounded-xl border border-hairline bg-surface-subtle p-3.5">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                <Heart className="h-3.5 w-3.5 text-accent-text" /> Resting HR
               </div>
-              <div className="mt-1 text-lg font-bold text-white tabular-nums">
+              <div className="mt-1 text-lg font-bold text-ink tabular-nums">
                 {avgRhr ? `${avgRhr} bpm` : '—'}
               </div>
             </div>
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3.5">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                <Moon className="h-3.5 w-3.5 text-emerald-400" /> Avg Sleep ({totalWorkouts} workouts)
+            <div className="rounded-xl border border-hairline bg-surface-subtle p-3.5">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                <Moon className="h-3.5 w-3.5 text-accent-text" /> Avg Sleep (<span className="tabular-nums">{totalWorkouts}</span> workouts)
               </div>
-              <div className="mt-1 text-lg font-bold text-white tabular-nums">
+              <div className="mt-1 text-lg font-bold text-ink tabular-nums">
                 {avgSleepHrs ? `${avgSleepHrs} hrs` : '—'}
               </div>
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-zinc-800">
+          <div className="overflow-x-auto rounded-xl border border-hairline">
             <table className="w-full text-left text-xs">
-              <thead className="bg-zinc-950 text-zinc-400 uppercase tracking-wider">
+              <thead className="bg-surface-subtle text-ink-secondary uppercase tracking-wider border-b border-hairline">
                 <tr>
                   <th className="px-3 py-2.5">Date</th>
                   <th className="px-3 py-2.5">Steps</th>
@@ -155,13 +157,13 @@ export function ActivitySummaryPanel({ client }: { client: Profile }) {
                   <th className="px-3 py-2.5">Sleep</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800/80 text-zinc-200">
+              <tbody className="divide-y divide-hairline text-ink">
                 {rows.map((r) => (
                   <tr key={r.id}>
-                    <td className="px-3 py-2 font-mono">{r.summary_date}</td>
+                    <td className="px-3 py-2 font-mono tabular-nums">{r.summary_date}</td>
                     <td className="px-3 py-2 tabular-nums">{r.steps_total.toLocaleString()}</td>
                     <td className="px-3 py-2 tabular-nums">{r.active_calories_kcal} kcal</td>
-                    <td className="px-3 py-2">
+                    <td className="px-3 py-2 tabular-nums">
                       {r.workout_count > 0 ? `${r.workout_count} (${r.workout_minutes}m)` : '—'}
                     </td>
                     <td className="px-3 py-2 tabular-nums">

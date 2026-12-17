@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
-import { ChevronUp, ChevronDown, User, ArrowRight, Snowflake, UserX, ChevronRight } from 'lucide-react'
+import { useState, useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { User, ArrowRight, Snowflake, Search, Users } from 'lucide-react'
 import type { Tables } from '../../types/database'
 
 type Profile = Tables<'profiles'>
+type RosterFilter = 'active' | 'frozen' | 'deactivated'
 
 interface ActiveRosterListProps {
   clients: Profile[]
@@ -12,215 +13,225 @@ interface ActiveRosterListProps {
 }
 
 export const ActiveRosterList = ({ clients, loading, onUpdateClientState }: ActiveRosterListProps) => {
-  const [activeClients, setActiveClients] = useState<Profile[]>(() =>
-    clients.filter((c) => (c.client_state || 'active') === 'active')
+  const navigate = useNavigate()
+  const [filter, setFilter] = useState<RosterFilter>('active')
+  const [search, setSearch] = useState('')
+
+  const activeClients = useMemo(
+    () => clients.filter((c) => (c.client_state || 'active') === 'active'),
+    [clients]
   )
-  const [showInactive, setShowInactive] = useState(false)
+  const frozenClients = useMemo(
+    () => clients.filter((c) => c.client_state === 'frozen'),
+    [clients]
+  )
+  const deactivatedClients = useMemo(
+    () => clients.filter((c) => c.client_state === 'deactivated'),
+    [clients]
+  )
 
-  useEffect(() => {
-    setActiveClients(clients.filter((c) => (c.client_state || 'active') === 'active'))
-  }, [clients])
+  const listForTab =
+    filter === 'active'
+      ? activeClients
+      : filter === 'frozen'
+        ? frozenClients
+        : deactivatedClients
 
-  const frozenClients = clients.filter((c) => c.client_state === 'frozen')
-  const deactivatedClients = clients.filter((c) => c.client_state === 'deactivated')
+  const filteredClients = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    if (!q) return listForTab
+    return listForTab.filter(
+      (c) =>
+        (c.full_name || '').toLowerCase().includes(q) ||
+        (c.account_number || '').toLowerCase().includes(q)
+    )
+  }, [listForTab, search])
 
-  const moveUp = (index: number) => {
-    if (index <= 0) return
-    const updated = [...activeClients]
-    const temp = updated[index - 1]
-    updated[index - 1] = updated[index]
-    updated[index] = temp
-    setActiveClients(updated)
-  }
-
-  const moveDown = (index: number) => {
-    if (index >= activeClients.length - 1) return
-    const updated = [...activeClients]
-    const temp = updated[index + 1]
-    updated[index + 1] = updated[index]
-    updated[index] = temp
-    setActiveClients(updated)
-  }
+  const tabs: { id: RosterFilter; label: string; count: number }[] = [
+    { id: 'active', label: 'Active', count: activeClients.length },
+    { id: 'frozen', label: 'Paused', count: frozenClients.length },
+    { id: 'deactivated', label: 'Deactivated', count: deactivatedClients.length },
+  ]
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 backdrop-blur">
-        <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
-          <div>
-            <h3 className="text-base font-semibold text-white">Clients</h3>
-            <p className="text-xs text-zinc-400">Order by priority or routine review sequence</p>
-          </div>
-          <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400">
-            {activeClients.length} Active {activeClients.length === 1 ? 'Client' : 'Clients'}
+    <div className="rounded-xl border border-hairline bg-surface overflow-hidden">
+      {/* Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border-b border-hairline">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-surface-subtle border border-hairline w-fit">
+          {tabs.map((tab) => {
+            const isSelected = filter === tab.id
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setFilter(tab.id)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition ${
+                  isSelected
+                    ? 'bg-surface text-ink border border-hairline'
+                    : 'text-ink-secondary hover:text-ink'
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span className="px-1.5 py-0.5 rounded bg-surface-subtle text-[10px] font-mono tabular-nums text-ink-muted">
+                  {tab.count}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="relative w-full sm:w-64">
+          <Search className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search client or MS-ID..."
+            className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-input border border-input-border text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
+          />
+        </div>
+      </div>
+
+      {filter !== 'active' && (
+        <div className="px-4 py-2 bg-surface-subtle border-b border-hairline text-[11px] text-ink-secondary flex items-center gap-2">
+          <Snowflake className="w-3.5 h-3.5 text-ink-muted shrink-0" />
+          <span>
+            {filter === 'frozen'
+              ? 'Paused clients retain their history and each consumes 1 Licence Seat.'
+              : 'Deactivated clients are read-only and their Licence Seat has been released.'}
           </span>
         </div>
+      )}
 
-        <div className="mt-4 divide-y divide-zinc-800/80">
-          {loading && activeClients.length === 0 ? (
-            <div className="py-6 space-y-2">
-              <div className="h-10 rounded-lg bg-zinc-800/40 animate-pulse" />
-              <div className="h-10 rounded-lg bg-zinc-800/40 animate-pulse" />
-            </div>
-          ) : activeClients.length === 0 ? (
-            <div className="py-8 text-center text-xs text-zinc-500">No active clients found.</div>
-          ) : (
-            activeClients.map((client, idx) => (
-              <div
-                key={client.id}
-                className="flex items-center justify-between py-3.5 px-2 hover:bg-zinc-800/30 rounded-xl transition-colors"
-              >
-                <div className="flex items-center space-x-3">
-                  <div className="flex flex-col items-center space-y-0.5 text-zinc-500">
-                    <button
-                      onClick={() => moveUp(idx)}
-                      disabled={idx === 0}
-                      className="p-0.5 hover:text-white disabled:opacity-20"
-                    >
-                      <ChevronUp className="h-3.5 w-3.5" />
-                    </button>
-                    <span className="text-[10px] font-mono font-bold text-zinc-400">{idx + 1}</span>
-                    <button
-                      onClick={() => moveDown(idx)}
-                      disabled={idx === activeClients.length - 1}
-                      className="p-0.5 hover:text-white disabled:opacity-20"
-                    >
-                      <ChevronDown className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-
-                  <Link
-                    to={`/client/${client.id}`}
-                    className="flex items-center space-x-3 group text-left"
-                  >
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-800 text-zinc-300 font-bold border border-zinc-700 group-hover:border-emerald-500/50 transition-colors">
-                      {client.full_name?.charAt(0) || <User className="h-4 w-4" />}
-                    </div>
-
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-white group-hover:text-emerald-400 transition-colors">
-                          {client.full_name || 'Unnamed Athlete'}
-                        </span>
-                        {client.account_number && (
-                          <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] font-mono text-zinc-400">
-                            {client.account_number}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-2 text-xs text-zinc-400">
-                        <span>Targets: {client.target_calories || 2000} kcal</span>
-                        <span>•</span>
-                        <span>{client.target_protein || 150}g P</span>
-                        {client.self_managed_macros && (
-                          <span className="rounded bg-sky-500/10 px-1.5 py-0.5 text-[10px] text-sky-400 font-medium">
-                            Self-Managed
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </Link>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => onUpdateClientState?.(client.id, 'frozen')}
-                    title="Freeze Athlete (Pauses logs, retains seat)"
-                    className="flex items-center gap-1 rounded-lg border border-zinc-700 px-2.5 py-1 text-xs text-zinc-400 hover:text-cyan-400 hover:border-cyan-500/40"
-                  >
-                    <Snowflake className="h-3 w-3" />
-                    <span>Freeze</span>
-                  </button>
-                  <Link
-                    to={`/client/${client.id}`}
-                    className="flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 transition-colors"
-                  >
-                    <span>Manage</span>
-                    <ArrowRight className="h-3 w-3" />
-                  </Link>
-                </div>
-              </div>
-            ))
-          )}
+      {/* Table */}
+      {loading && clients.length === 0 ? (
+        <div className="p-6 space-y-2.5">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="h-12 rounded-lg bg-surface-subtle animate-pulse" />
+          ))}
         </div>
-      </div>
-
-      {/* Inactive / Paused Clients Drawer */}
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-950/60 p-5">
-        <button
-          onClick={() => setShowInactive(!showInactive)}
-          className="flex w-full items-center justify-between text-left"
-        >
-          <div className="flex items-center space-x-2">
-            <span className="text-sm font-medium text-zinc-400">Inactive & Paused Clients</span>
-            <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-400">
-              {frozenClients.length + deactivatedClients.length}
-            </span>
-          </div>
-          <ChevronRight className={`h-4 w-4 text-zinc-400 transition-transform ${showInactive ? 'rotate-90' : ''}`} />
-        </button>
-
-        {showInactive && (
-          <div className="mt-4 space-y-4 pt-4 border-t border-zinc-800/80">
-            <div>
-              <div className="flex items-center justify-between text-xs font-semibold text-cyan-400 mb-2">
-                <span className="flex items-center gap-1.5">
-                  <Snowflake className="h-3.5 w-3.5" />
-                  Paused Clients (Consumes 1 License Seat)
-                </span>
-                <span className="text-[11px] text-zinc-500">{frozenClients.length} client(s)</span>
-              </div>
-              {frozenClients.length === 0 ? (
-                <p className="text-xs text-zinc-600">No paused clients.</p>
-              ) : (
-                frozenClients.map((client) => (
-                  <div key={client.id} className="flex items-center justify-between py-2 text-xs">
-                    <span className="text-zinc-300">{client.full_name || 'Client'}</span>
-                    <div className="flex gap-2">
+      ) : filteredClients.length === 0 ? (
+        <div className="py-12 px-4 text-center space-y-2">
+          <Users className="w-6 h-6 text-ink-muted mx-auto" />
+          <p className="text-xs font-semibold text-ink">
+            {search.trim() ? 'No matching clients found' : `No ${filter === 'frozen' ? 'paused' : filter} clients`}
+          </p>
+          <p className="text-[11px] text-ink-muted">
+            {search.trim()
+              ? 'Try clearing your search query.'
+              : 'Invite a client using a single-use MS-XXXXXX code to get started.'}
+          </p>
+        </div>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-hairline bg-surface-subtle text-[11px] uppercase tracking-wider text-ink-muted">
+                <th className="py-2.5 px-4 font-semibold">Client</th>
+                <th className="py-2.5 px-4 font-semibold">Daily Target</th>
+                <th className="py-2.5 px-4 font-semibold">Protein</th>
+                <th className="py-2.5 px-4 font-semibold">Tolerance</th>
+                <th className="py-2.5 px-4 font-semibold">Mode</th>
+                <th className="py-2.5 px-4 font-semibold">Last Sync</th>
+                <th className="py-2.5 px-4 font-semibold text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-hairline">
+              {filteredClients.map((client) => (
+                <tr
+                  key={client.id}
+                  onClick={() => navigate(`/client/${client.id}`)}
+                  className="hover:bg-surface-subtle cursor-pointer transition-colors group"
+                >
+                  <td className="py-3 px-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-soft border border-accent-border text-accent-text font-bold text-xs shrink-0">
+                        {client.full_name?.charAt(0)?.toUpperCase() || <User className="h-3.5 w-3.5" />}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold text-ink group-hover:text-accent-text transition-colors truncate">
+                            {client.full_name || 'Unnamed Client'}
+                          </span>
+                          {client.account_number && (
+                            <span className="rounded bg-surface-subtle border border-hairline px-1.5 py-0.5 text-[10px] font-mono tabular-nums text-ink-muted">
+                              {client.account_number}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="py-3 px-4 font-mono tabular-nums text-ink">
+                    {client.target_calories ? `${client.target_calories} kcal` : '—'}
+                  </td>
+                  <td className="py-3 px-4 font-mono tabular-nums text-ink-secondary">
+                    {client.target_protein ? `${client.target_protein} g` : '—'}
+                  </td>
+                  <td className="py-3 px-4 font-mono tabular-nums text-ink-secondary">
+                    ±{client.macro_variance || 5}%
+                  </td>
+                  <td className="py-3 px-4">
+                    <span
+                      className={`inline-flex px-2 py-0.5 rounded text-[10px] font-semibold border ${
+                        client.self_managed_macros
+                          ? 'bg-surface-subtle border-hairline text-ink-secondary'
+                          : 'bg-accent-soft border-accent-border text-accent-text'
+                      }`}
+                    >
+                      {client.self_managed_macros ? 'Self-Managed' : 'Coach Managed'}
+                    </span>
+                  </td>
+                  <td className="py-3 px-4 font-mono tabular-nums text-[11px] text-ink-muted">
+                    {client.updated_at
+                      ? new Date(client.updated_at).toLocaleDateString('en-GB', {
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric',
+                        })
+                      : 'Pending'}
+                  </td>
+                  <td
+                    className="py-3 px-4 text-right"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="inline-flex items-center justify-end gap-2">
+                      {filter === 'active' && (
+                        <button
+                          type="button"
+                          onClick={() => onUpdateClientState?.(client.id, 'frozen')}
+                          title="Pause Client (Consumes 1 Licence Seat)"
+                          className="inline-flex items-center gap-1 rounded-lg border border-hairline bg-surface-subtle px-2.5 py-1 text-[11px] font-medium text-ink-secondary hover:text-ink hover:border-strong transition"
+                        >
+                          <Snowflake className="h-3 w-3" />
+                          <span>Pause</span>
+                        </button>
+                      )}
+                      {filter !== 'active' && (
+                        <button
+                          type="button"
+                          onClick={() => onUpdateClientState?.(client.id, 'active')}
+                          className="rounded-lg border border-accent-border bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-accent-text hover:opacity-90 transition"
+                        >
+                          Reactivate
+                        </button>
+                      )}
                       <button
-                        onClick={() => onUpdateClientState?.(client.id, 'active')}
-                        className="text-emerald-400 hover:underline"
+                        type="button"
+                        onClick={() => navigate(`/client/${client.id}`)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-accent hover:bg-accent-hover px-3 py-1 text-[11px] font-semibold text-on-accent transition"
                       >
-                        Reactivate
-                      </button>
-                      <button
-                        onClick={() => onUpdateClientState?.(client.id, 'deactivated')}
-                        className="text-rose-400 hover:underline"
-                      >
-                        Deactivate
+                        <span>Open</span>
+                        <ArrowRight className="h-3 w-3" />
                       </button>
                     </div>
-                  </div>
-                ))
-              )}
-            </div>
-
-            <div className="pt-3 border-t border-zinc-800/60">
-              <div className="flex items-center justify-between text-xs font-semibold text-zinc-400 mb-2">
-                <span className="flex items-center gap-1.5">
-                  <UserX className="h-3.5 w-3.5" />
-                  Deactivated Clients (Seat Released)
-                </span>
-                <span className="text-[11px] text-zinc-500">{deactivatedClients.length} client(s)</span>
-              </div>
-              {deactivatedClients.length === 0 ? (
-                <p className="text-xs text-zinc-600">No deactivated clients.</p>
-              ) : (
-                deactivatedClients.map((client) => (
-                  <div key={client.id} className="flex items-center justify-between py-2 text-xs">
-                    <span className="text-zinc-500 line-through">{client.full_name || 'Client'}</span>
-                    <button
-                      onClick={() => onUpdateClientState?.(client.id, 'active')}
-                      className="text-emerald-400 hover:underline"
-                    >
-                      Reclaim Seat
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        )}
-      </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   )
 }

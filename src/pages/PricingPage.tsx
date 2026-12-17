@@ -77,7 +77,7 @@ export const PricingPage: React.FC = () => {
       if (error) throw error
 
       if (data?.checkout_url) {
-        window.location.href = data.checkout_url
+        window.location.assign(data.checkout_url)
       } else {
         throw new Error('Unable to generate checkout URL.')
       }
@@ -94,16 +94,18 @@ export const PricingPage: React.FC = () => {
       name: 'Free / Core',
       price: '£0',
       period: 'forever',
-      description: 'Core macro tracking, barcode scanning, and manual weekly training day scheduling.',
+      description: 'Core macro tracking, custom meal slots, progress photo check-ins, and monthly reviews.',
       highlight: false,
       features: [
         'Macro tracking & barcode scanning',
-        'Manual Weekly Training Days (Mon–Sun)',
-        'Grid discovery & 2 weekly shopping list additions',
+        'Custom Meal Slots & Manual Weekly Training Days (Mon–Sun)',
+        'Progress Photo Check-Ins & Timeline Player',
+        'Weekly Review Summary & Monthly MacroStack Review',
+        'Grid discovery & 2 weekly shopping list recipe additions',
       ],
       ctaText: 'Start Free',
       ctaLink: '/signup',
-      ctaStyle: 'bg-zinc-800 text-zinc-100 hover:bg-zinc-700',
+      ctaStyle: 'bg-surface-subtle text-ink border border-hairline hover:border-strong',
     },
     {
       name: 'Pro',
@@ -111,21 +113,21 @@ export const PricingPage: React.FC = () => {
       period: 'month',
       badge: 'Most Popular',
       priceId: 'price_1UafjLKWNmTjTb7F2pdeCWv8',
-      description: 'Adaptive Training Blueprint, Dynamic Activity Level, weight trends, Hands-Free Cooking Mode, Intelligent Coach Chat, and unlimited shopping list recipes.',
+      description: 'Adaptive Training Blueprint, Dynamic Activity Level, weight trends, Hands-Free Cooking Mode, MacroStack Coach, and unlimited shopping list recipes.',
       highlight: true,
       features: [
         'Everything in Free / Core',
         'Adaptive Training Blueprint (wearable workout detection)',
         'Weight trends & 7-day rolling averages',
         'Dynamic Activity Level (7-day rolling calorie & carb scaling)',
-        'Hands-Free Cooking Mode & Intelligent Coach Chat',
-        'Smart Label & Recipe Scanner + Web Recipe URL Importer',
+        'Hands-Free Cooking Mode & MacroStack Coach',
+        'Smart Label & Plan Scanner + Web Recipe URL Importer',
         'Dynamic Meal Planner & Document Import for coach protocols',
         '20 daily discovery swipes & unlimited weekly shopping list recipes',
       ],
       ctaText: 'Upgrade to Pro',
       ctaLink: '/signup',
-      ctaStyle: 'bg-emerald-400 text-zinc-950 font-bold hover:bg-emerald-300',
+      ctaStyle: 'bg-accent text-on-accent font-bold hover:bg-accent-hover',
     },
   ]
 
@@ -134,19 +136,19 @@ export const PricingPage: React.FC = () => {
     price: '£0',
     period: 'forever',
     badge: 'Free Entry',
-    description: 'Start coaching on MacroStack with zero upfront risk. Everything you need to manage your first athlete with enterprise-grade telemetry.',
+    description: 'Start coaching on MacroStack with zero upfront risk. Everything you need to manage your first client with clinical telemetry.',
     features: [
       '1 Trainer Account + 1 Active Client Seat included',
-      'Bespoke Tile Editor included standard for custom client mobile home screens',
-      'Core telemetry & real-time client adherence metrics',
+      'Human Coach Hub (Coach Info, Coach Documents & Async Q&A)',
+      'Progress Photo Check-Ins & Side-by-Side Comparison (consent-gated)',
+      'Core telemetry & real-time client Consistency and On-Track Days',
       'Collaborative shopping list and daily meal visibility',
-      'Direct in-app coach chat channel',
       'Instant access to capability suites via Add-ons Marketplace',
-      'Clients automatically inherit your enabled suites (zero athlete paywalls)',
+      'Clients automatically inherit your enabled suites (zero client paywalls)',
     ],
     ctaText: 'Start for Free (1 Client)',
     ctaLink: '/signup?role=coach',
-    ctaStyle: 'bg-emerald-400 text-zinc-950 font-bold hover:bg-emerald-300 shadow-lg shadow-emerald-500/20',
+    ctaStyle: 'bg-accent text-on-accent font-bold hover:bg-accent-hover',
   }
 
   const capacityUpgrades = [
@@ -155,7 +157,7 @@ export const PricingPage: React.FC = () => {
       price: '£29.99',
       period: 'mo',
       priceId: 'price_client_seats_10',
-      description: 'Expand your roster capacity up to 10 active athlete seats.',
+      description: 'Expand your roster capacity up to 10 active client seats.',
       highlight: false,
     },
     {
@@ -171,7 +173,7 @@ export const PricingPage: React.FC = () => {
       price: '£99.99',
       period: 'mo',
       priceId: 'price_client_seats_unlimited',
-      description: 'Uncapped athlete seats with priority database synchronisation.',
+      description: 'Uncapped client seats with priority database synchronisation.',
       highlight: true,
     },
   ]
@@ -182,7 +184,7 @@ export const PricingPage: React.FC = () => {
       price: '£14.99',
       period: 'mo',
       priceId: 'price_smart_kitchen',
-      description: 'Includes Smart Label Scanner, Web Recipe Importer, Hands-Free Cooking Mode, and Dynamic Meal Planner.',
+      description: 'Includes Smart Label Scanner, Web Recipe Importer, Hands-Free Cooking Mode, Dynamic Meal Planner, and PT Curated Recipe Lists (Boost / Restrict).',
       icon: ChefHat,
     },
     {
@@ -190,7 +192,7 @@ export const PricingPage: React.FC = () => {
       price: '£14.99',
       period: 'mo',
       priceId: 'price_coach_automation',
-      description: 'Includes Adherence Telemetry Flags, Pre-Defined Push Triggers, and Automated Weigh-In Reminders.',
+      description: 'Includes Consistency Telemetry Flags, Pre-Defined Push Triggers, Automated Weigh-In Reminders, and 24/7 MacroStack Coach nutrition guidance.',
       icon: Activity,
     },
     {
@@ -204,35 +206,35 @@ export const PricingPage: React.FC = () => {
   ]
 
   return (
-    <div className="py-16 md:py-24 px-4 max-w-6xl mx-auto">
+    <div className="py-16 md:py-24 px-4 max-w-6xl mx-auto bg-canvas text-ink">
       <SEO
         title="Pricing | MacroStack Evidence-Based Tracking & Coaching"
-        description="Transparent UK pricing for athletes and independent coaches. Start free, scale à la carte. Cancel anytime."
+        description="Transparent UK pricing for personal clients and independent coaches. Start free, scale à la carte. Cancel anytime."
       />
 
       <div className="text-center max-w-3xl mx-auto mb-10">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900 border border-emerald-500/30 text-emerald-400 text-xs font-semibold mb-4">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-soft border border-accent-border text-accent-text text-xs font-semibold mb-4">
           <Zap className="w-3.5 h-3.5" />
-          <span>For Athletes & Independent Coaches</span>
+          <span>For Personal Clients &amp; Independent Coaches</span>
         </div>
-        <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+        <h1 className="text-3xl sm:text-5xl font-extrabold text-ink tracking-tight">
           Invest in verifiable nutrition intelligence.
         </h1>
-        <p className="mt-3 text-sm sm:text-base text-zinc-400">
+        <p className="mt-3 text-sm sm:text-base text-ink-secondary">
           Modular, à la carte growth for coaches. Start free with 1 client and scale capacity as your roster expands. All prices in GBP including VAT.
         </p>
       </div>
 
       {/* Audience Toggle */}
       <div className="flex justify-center mb-12">
-        <div className="inline-flex items-center p-1 rounded-xl bg-zinc-900 border border-zinc-800 shadow-inner">
+        <div className="inline-flex items-center p-1 rounded-xl bg-surface border border-hairline">
           <button
             type="button"
             onClick={() => setAudience('personal')}
-            className={`flex items-center gap-2 px-5 py-2 rounded-lg text-xs font-semibold transition-all ${
+            className={`flex items-center gap-2 px-5 py-2 rounded-lg text-xs font-semibold transition-colors ${
               audience === 'personal'
-                ? 'bg-zinc-800 text-white shadow-sm'
-                : 'text-zinc-400 hover:text-zinc-200'
+                ? 'bg-surface-subtle text-ink border border-hairline'
+                : 'text-ink-secondary hover:text-ink'
             }`}
           >
             <User className="w-3.5 h-3.5" />
@@ -241,10 +243,10 @@ export const PricingPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setAudience('coaches')}
-            className={`flex items-center gap-2 px-5 py-2 rounded-lg text-xs font-semibold transition-all ${
+            className={`flex items-center gap-2 px-5 py-2 rounded-lg text-xs font-semibold transition-colors ${
               audience === 'coaches'
-                ? 'bg-emerald-500 text-zinc-950 shadow-sm font-bold'
-                : 'text-zinc-400 hover:text-zinc-200'
+                ? 'bg-accent text-on-accent font-bold'
+                : 'text-ink-secondary hover:text-ink'
             }`}
           >
             <Users className="w-3.5 h-3.5" />
@@ -252,12 +254,6 @@ export const PricingPage: React.FC = () => {
           </button>
         </div>
       </div>
-
-      {checkoutError && (
-        <div className="mb-8 p-3 rounded-xl border border-rose-500/30 bg-rose-500/10 text-xs text-rose-300 max-w-lg mx-auto text-center">
-          {checkoutError}
-        </div>
-      )}
 
       {/* Pricing Grid */}
       {audience === 'personal' ? (
@@ -267,58 +263,63 @@ export const PricingPage: React.FC = () => {
               key={t.name}
               className={`relative rounded-2xl flex flex-col p-6 sm:p-8 border ${
                 t.highlight
-                  ? 'bg-zinc-900/90 border-emerald-500 shadow-xl shadow-emerald-500/10'
-                  : 'bg-zinc-900/40 border-zinc-800'
+                  ? 'bg-surface border-accent'
+                  : 'bg-surface border-hairline'
               }`}
             >
               {t.badge && (
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-emerald-400 text-zinc-950 font-bold text-[10px] uppercase tracking-wider">
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-accent text-on-accent font-bold text-[10px] uppercase tracking-wider">
                   {t.badge}
                 </span>
               )}
               <div className="mb-4">
-                <h3 className="text-xl font-bold text-white">{t.name}</h3>
-                <p className="text-xs text-zinc-400 mt-1 min-h-[32px]">{t.description}</p>
+                <h3 className="text-xl font-bold text-ink">{t.name}</h3>
+                <p className="text-xs text-ink-secondary mt-1 min-h-[32px]">{t.description}</p>
               </div>
 
               <div className="mb-6">
-                <span className="text-4xl font-extrabold text-white">{t.price}</span>
-                <span className="text-xs text-zinc-400 ml-1.5">/ {t.period}</span>
+                <span className="text-4xl font-extrabold text-ink tabular-nums">{t.price}</span>
+                <span className="text-xs text-ink-muted ml-1.5">/ {t.period}</span>
               </div>
 
               <div className="space-y-3 flex-1 mb-8">
                 {t.features.map((feat) => (
-                  <div key={feat} className="flex items-start gap-2.5 text-xs text-zinc-300">
-                    <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                  <div key={feat} className="flex items-start gap-2.5 text-xs text-ink-secondary">
+                    <Check className="w-4 h-4 text-accent-text shrink-0 mt-0.5" />
                     <span>{feat}</span>
                   </div>
                 ))}
               </div>
 
               {t.priceId ? (
-                <button
-                  type="button"
-                  onClick={() => handleCheckout(t.priceId, t.ctaLink)}
-                  disabled={checkoutLoadingId !== null}
-                  className={`w-full py-2.5 px-4 rounded-lg text-xs font-semibold text-center transition flex items-center justify-center gap-1.5 ${t.ctaStyle} disabled:opacity-50`}
-                >
-                  {checkoutLoadingId === t.priceId ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Redirecting to secure checkout...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>{t.ctaText}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </>
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => handleCheckout(t.priceId, t.ctaLink)}
+                    disabled={checkoutLoadingId !== null}
+                    className={`w-full py-2.5 px-4 rounded-lg text-xs font-semibold text-center transition-colors flex items-center justify-center gap-1.5 ${t.ctaStyle} disabled:opacity-50`}
+                  >
+                    {checkoutLoadingId === t.priceId ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Redirecting to secure checkout...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>{t.ctaText}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </>
+                    )}
+                  </button>
+                  {checkoutError && (
+                    <p className="text-xs text-rose-500 text-center">{checkoutError}</p>
                   )}
-                </button>
+                </div>
               ) : (
                 <Link
                   to={t.ctaLink}
                   onClick={() => sessionStorage.removeItem('macrostack_checkout_intent')}
-                  className={`w-full py-2.5 px-4 rounded-lg text-xs font-semibold text-center transition flex items-center justify-center gap-1.5 ${t.ctaStyle}`}
+                  className={`w-full py-2.5 px-4 rounded-lg text-xs font-semibold text-center transition-colors flex items-center justify-center gap-1.5 ${t.ctaStyle}`}
                 >
                   <span>{t.ctaText}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -329,20 +330,24 @@ export const PricingPage: React.FC = () => {
         </div>
       ) : (
         <div className="max-w-5xl mx-auto space-y-10">
+          {checkoutError && (
+            <p className="text-xs text-rose-500 text-center">{checkoutError}</p>
+          )}
+
           {/* Base Platform Tier Card */}
-          <div className="relative rounded-2xl flex flex-col md:flex-row gap-8 p-8 border bg-zinc-900/90 border-emerald-500 shadow-2xl shadow-emerald-500/10">
-            <span className="absolute -top-3 left-8 px-3 py-0.5 rounded-full bg-emerald-400 text-zinc-950 font-bold text-[10px] uppercase tracking-wider">
+          <div className="relative rounded-2xl flex flex-col md:flex-row gap-8 p-8 border bg-surface border-accent">
+            <span className="absolute -top-3 left-8 px-3 py-0.5 rounded-full bg-accent text-on-accent font-bold text-[10px] uppercase tracking-wider">
               {coachBaseTier.badge}
             </span>
 
             <div className="md:w-1/2 flex flex-col justify-between">
               <div>
-                <h3 className="text-2xl font-bold text-white">{coachBaseTier.name}</h3>
-                <p className="text-xs text-zinc-400 mt-2 leading-relaxed">{coachBaseTier.description}</p>
+                <h3 className="text-2xl font-bold text-ink">{coachBaseTier.name}</h3>
+                <p className="text-xs text-ink-secondary mt-2 leading-relaxed">{coachBaseTier.description}</p>
 
                 <div className="my-6">
-                  <span className="text-4xl font-extrabold text-white">{coachBaseTier.price}</span>
-                  <span className="text-xs text-zinc-400 ml-1.5">/ {coachBaseTier.period}</span>
+                  <span className="text-4xl font-extrabold text-ink tabular-nums">{coachBaseTier.price}</span>
+                  <span className="text-xs text-ink-muted ml-1.5">/ {coachBaseTier.period}</span>
                 </div>
               </div>
 
@@ -350,25 +355,25 @@ export const PricingPage: React.FC = () => {
                 <Link
                   to={coachBaseTier.ctaLink}
                   onClick={() => sessionStorage.removeItem('macrostack_checkout_intent')}
-                  className={`w-full py-3 px-5 rounded-lg text-xs font-bold text-center transition flex items-center justify-center gap-2 ${coachBaseTier.ctaStyle}`}
+                  className={`w-full py-3 px-5 rounded-lg text-xs font-bold text-center transition-colors flex items-center justify-center gap-2 ${coachBaseTier.ctaStyle}`}
                 >
                   <span>{coachBaseTier.ctaText}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
-                <p className="text-[11px] text-zinc-400 text-center mt-2.5">
+                <p className="text-[11px] text-ink-muted text-center mt-2.5">
                   No credit card required. Upgrade capacity or add modules anytime.
                 </p>
               </div>
             </div>
 
-            <div className="md:w-1/2 md:border-l md:border-zinc-800 md:pl-8 flex flex-col justify-center">
-              <p className="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-4">
-                What's included in Base:
+            <div className="md:w-1/2 md:border-l md:border-hairline md:pl-8 flex flex-col justify-center">
+              <p className="text-xs font-semibold text-accent-text uppercase tracking-wider mb-4">
+                What&apos;s included in Base:
               </p>
               <div className="space-y-3">
                 {coachBaseTier.features.map((feat) => (
-                  <div key={feat} className="flex items-start gap-2.5 text-xs text-zinc-300">
-                    <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                  <div key={feat} className="flex items-start gap-2.5 text-xs text-ink-secondary">
+                    <Check className="w-4 h-4 text-accent-text shrink-0 mt-0.5" />
                     <span>{feat}</span>
                   </div>
                 ))}
@@ -379,15 +384,15 @@ export const PricingPage: React.FC = () => {
           {/* Modular Add-ons & Capacity Upgrades Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {/* Expand Your Capacity (Seats) */}
-            <div className="p-6 sm:p-8 rounded-2xl border border-zinc-800 bg-zinc-900/40 flex flex-col justify-between">
+            <div className="p-6 sm:p-8 rounded-2xl border border-hairline bg-surface flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2.5 mb-2">
-                  <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+                  <div className="p-2 rounded-lg bg-accent-soft border border-accent-border text-accent-text">
                     <Users className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-white">Expand Your Capacity</h3>
-                    <p className="text-xs text-zinc-400">Scale client seats on demand when you onboard real clients.</p>
+                    <h3 className="text-lg font-bold text-ink">Expand Your Capacity</h3>
+                    <p className="text-xs text-ink-secondary">Scale client seats on demand when you onboard real clients.</p>
                   </div>
                 </div>
 
@@ -395,33 +400,33 @@ export const PricingPage: React.FC = () => {
                   {capacityUpgrades.map((item) => (
                     <div
                       key={item.name}
-                      className={`flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl border gap-3 transition ${
+                      className={`flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl border gap-3 transition-colors ${
                         item.highlight
-                          ? 'border-emerald-500/40 bg-emerald-500/5'
-                          : 'border-zinc-800 bg-zinc-900/60'
+                          ? 'border-accent-border bg-accent-soft'
+                          : 'border-hairline bg-surface-subtle'
                       }`}
                     >
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-sm text-white">{item.name}</span>
+                          <span className="font-semibold text-sm text-ink">{item.name}</span>
                           {item.highlight && (
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 text-[10px] font-bold">
+                            <span className="px-2 py-0.5 rounded-full bg-accent-soft border border-accent-border text-accent-text text-[10px] font-bold">
                               Best Value
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-zinc-400 mt-0.5">{item.description}</p>
+                        <p className="text-[11px] text-ink-secondary mt-0.5">{item.description}</p>
                       </div>
                       <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-                        <div className="font-bold text-white text-base">
+                        <div className="font-bold text-ink text-base tabular-nums">
                           {item.price}
-                          <span className="text-[10px] text-zinc-400 font-normal">/{item.period}</span>
+                          <span className="text-[10px] text-ink-muted font-normal">/{item.period}</span>
                         </div>
                         <button
                           type="button"
                           onClick={() => handleCheckout(item.priceId)}
                           disabled={checkoutLoadingId !== null}
-                          className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-xs font-semibold border border-zinc-700 flex items-center gap-1.5 transition disabled:opacity-50"
+                          className="px-3 py-1.5 rounded-lg bg-surface hover:bg-surface-subtle text-ink text-xs font-semibold border border-strong flex items-center gap-1.5 transition-colors disabled:opacity-50"
                         >
                           {checkoutLoadingId === item.priceId ? (
                             <>
@@ -441,22 +446,22 @@ export const PricingPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-zinc-800/80 flex items-center justify-between text-xs text-zinc-400">
+              <div className="mt-6 pt-4 border-t border-hairline flex items-center justify-between text-xs text-ink-secondary">
                 <span>Flexible monthly seat billing</span>
-                <span className="text-emerald-400 font-medium">Add or remove seats anytime</span>
+                <span className="text-accent-text font-medium">Add or remove seats anytime</span>
               </div>
             </div>
 
             {/* Supercharge Your Coaching (Modular Features) */}
-            <div className="p-6 sm:p-8 rounded-2xl border border-zinc-800 bg-zinc-900/40 flex flex-col justify-between">
+            <div className="p-6 sm:p-8 rounded-2xl border border-hairline bg-surface flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2.5 mb-2">
-                  <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+                  <div className="p-2 rounded-lg bg-accent-soft border border-accent-border text-accent-text">
                     <Zap className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-white">Supercharge Your Coaching</h3>
-                    <p className="text-xs text-zinc-400">À la carte premium features. All active clients inherit them automatically.</p>
+                    <h3 className="text-lg font-bold text-ink">Supercharge Your Coaching</h3>
+                    <p className="text-xs text-ink-secondary">À la carte capability suites. All active clients inherit them automatically.</p>
                   </div>
                 </div>
 
@@ -466,27 +471,27 @@ export const PricingPage: React.FC = () => {
                     return (
                       <div
                         key={item.name}
-                        className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl border border-zinc-800 bg-zinc-900/60 transition hover:border-zinc-700 gap-3"
+                        className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl border border-hairline bg-surface-subtle transition-colors hover:border-strong gap-3"
                       >
                         <div className="flex items-start gap-3">
-                          <div className="mt-0.5 p-1.5 rounded-lg bg-zinc-800 text-emerald-400 shrink-0">
+                          <div className="mt-0.5 p-1.5 rounded-lg bg-surface border border-hairline text-accent-text shrink-0">
                             <IconComp className="w-4 h-4" />
                           </div>
                           <div>
-                            <span className="font-semibold text-sm text-white">{item.name}</span>
-                            <p className="text-[11px] text-zinc-400 mt-0.5">{item.description}</p>
+                            <span className="font-semibold text-sm text-ink">{item.name}</span>
+                            <p className="text-[11px] text-ink-secondary mt-0.5">{item.description}</p>
                           </div>
                         </div>
                         <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-3">
-                          <div className="font-bold text-white text-base">
+                          <div className="font-bold text-ink text-base tabular-nums">
                             {item.price}
-                            <span className="text-[10px] text-zinc-400 font-normal">/{item.period}</span>
+                            <span className="text-[10px] text-ink-muted font-normal">/{item.period}</span>
                           </div>
                           <button
                             type="button"
                             onClick={() => handleCheckout(item.priceId)}
                             disabled={checkoutLoadingId !== null}
-                            className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-xs font-semibold border border-zinc-700 flex items-center gap-1.5 transition disabled:opacity-50"
+                            className="px-3 py-1.5 rounded-lg bg-surface hover:bg-surface-subtle text-ink text-xs font-semibold border border-strong flex items-center gap-1.5 transition-colors disabled:opacity-50"
                           >
                             {checkoutLoadingId === item.priceId ? (
                               <>
@@ -507,11 +512,11 @@ export const PricingPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-zinc-800/80 flex items-center justify-between text-xs">
-                <span className="text-zinc-400">Available on Free or Paid tiers</span>
+              <div className="mt-6 pt-4 border-t border-hairline flex items-center justify-between text-xs">
+                <span className="text-ink-secondary">Available on Free or Paid tiers</span>
                 <Link
                   to="/signup?role=coach"
-                  className="text-emerald-400 hover:text-emerald-300 font-semibold inline-flex items-center gap-1 transition"
+                  className="text-accent-text hover:underline font-semibold inline-flex items-center gap-1 transition-colors"
                 >
                   <span>Explore Marketplace</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -522,12 +527,12 @@ export const PricingPage: React.FC = () => {
         </div>
       )}
 
-      <div className="mt-14 p-6 rounded-xl border border-zinc-800 bg-zinc-900/30 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-400">
+      <div className="mt-14 p-6 rounded-xl border border-hairline bg-surface-subtle flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ink-secondary">
         <div className="flex items-center gap-3">
-          <ShieldCheck className="w-6 h-6 text-emerald-400 shrink-0" />
-          <span>Seamless client assignment: When an independent coach links a client via their unique coach invite code, the client securely inherits all active workspace features and Pro access automatically.</span>
+          <ShieldCheck className="w-6 h-6 text-accent-text shrink-0" />
+          <span>Seamless client assignment: When an independent coach links a client via their unique coach invite code, the client securely inherits all active workspace features automatically.</span>
         </div>
-        <span className="font-semibold text-zinc-300 whitespace-nowrap">Zero Agency Middlemen</span>
+        <span className="font-semibold text-ink whitespace-nowrap">Zero Agency Middlemen</span>
       </div>
     </div>
   )

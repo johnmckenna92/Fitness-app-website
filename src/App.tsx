@@ -1,5 +1,5 @@
 import React from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { useTheme } from './hooks/useTheme'
 import { PublicLayout } from './components/layout/PublicLayout'
@@ -11,9 +11,7 @@ import { PricingPage } from './pages/PricingPage'
 import { LoginPage } from './pages/LoginPage'
 import { SignupPage } from './pages/SignupPage'
 import { ClientDashboard } from './pages/ClientDashboard'
-import { TrainerDashboard } from './pages/TrainerDashboard'
 import { TrainerSettings } from './pages/TrainerSettings'
-import { ClientOverview } from './pages/ClientOverview'
 import { PlanViewer } from './pages/PlanViewer'
 import { PortalRedirect } from './pages/PortalRedirect'
 import { TrainerRoster } from './pages/TrainerRoster'
@@ -25,6 +23,11 @@ import { SupportAndIdeasHub } from './pages/SupportAndIdeasHub'
 import { GDPRCookieBanner } from './components/common/GDPRCookieBanner'
 import { ScrollToTop } from './components/utils/ScrollToTop'
 import { InactivityTracker } from './components/auth/InactivityTracker'
+
+const LegacyClientRedirect: React.FC = () => {
+  const { clientId } = useParams<{ clientId: string }>()
+  return <Navigate to={clientId ? `/client/${clientId}` : '/roster'} replace />
+}
 
 const App: React.FC = () => {
   useTheme()
@@ -56,12 +59,12 @@ const App: React.FC = () => {
               }
             />
 
-            {/* Protected Trainer Dashboard & Client Overview */}
+            {/* Legacy Trainer Routes -> Canonical Workspace Redirects */}
             <Route
               path="/trainer-dashboard"
               element={
                 <ProtectedRoute allowedRoles={['trainer']}>
-                  <TrainerDashboard />
+                  <Navigate to="/roster" replace />
                 </ProtectedRoute>
               }
             />
@@ -77,7 +80,7 @@ const App: React.FC = () => {
               path="/trainer-dashboard/client/:clientId"
               element={
                 <ProtectedRoute allowedRoles={['trainer']}>
-                  <ClientOverview />
+                  <LegacyClientRedirect />
                 </ProtectedRoute>
               }
             />

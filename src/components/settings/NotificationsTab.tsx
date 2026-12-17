@@ -46,17 +46,17 @@ export const NotificationsTab: React.FC<NotificationsTabProps> = ({ onToast }) =
     {
       id: 'weekly-digest',
       title: 'Weekly Executive Compliance Digest',
-      desc: 'Receive an automated Monday morning summary detailing roster adherence rates and variance rankings.',
+      desc: 'Receive an automated Monday morning summary detailing roster consistency rates and variance rankings.',
       checked: weeklyDigest,
       toggle: () => setWeeklyDigest(!weeklyDigest),
     },
   ]
 
   return (
-    <div className="p-6 rounded-xl bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-6">
+    <div className="p-6 rounded-xl bg-surface border border-hairline space-y-6">
       <div>
-        <h2 className="text-base font-bold text-zinc-900 dark:text-white">Coach Notifications & Telemetry Alerts</h2>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+        <h2 className="text-base font-bold text-ink">Coach Notifications & Telemetry Alerts</h2>
+        <p className="text-xs text-ink-secondary mt-0.5">
           Configure real-time notifications for client compliance and onboarding milestones.
         </p>
       </div>
@@ -65,11 +65,11 @@ export const NotificationsTab: React.FC<NotificationsTabProps> = ({ onToast }) =
         {items.map((item) => (
           <div
             key={item.id}
-            className="flex items-center justify-between p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800"
+            className="flex items-center justify-between p-4 rounded-xl bg-surface-subtle border border-hairline"
           >
             <div className="pr-4">
-              <p className="text-xs font-semibold text-zinc-900 dark:text-white">{item.title}</p>
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">{item.desc}</p>
+              <p className="text-xs font-semibold text-ink">{item.title}</p>
+              <p className="text-[11px] text-ink-secondary mt-0.5">{item.desc}</p>
             </div>
             <button
               type="button"
@@ -77,7 +77,7 @@ export const NotificationsTab: React.FC<NotificationsTabProps> = ({ onToast }) =
               aria-checked={item.checked}
               onClick={item.toggle}
               className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                item.checked ? 'bg-emerald-500' : 'bg-zinc-300 dark:bg-zinc-700'
+                item.checked ? 'bg-accent' : 'bg-strong'
               }`}
             >
               <span
@@ -93,7 +93,7 @@ export const NotificationsTab: React.FC<NotificationsTabProps> = ({ onToast }) =
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold transition disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-on-accent text-xs font-semibold transition-colors disabled:opacity-50"
           >
             <Save className="w-4 h-4" />
             <span>{saving ? 'Saving...' : 'Save Notification Preferences'}</span>

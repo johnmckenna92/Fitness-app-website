@@ -47,36 +47,36 @@ export const AuditLogTab: React.FC = () => {
   }, [loadLogs])
 
   return (
-    <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 space-y-5">
-      <div className="flex items-center justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-4">
+    <div className="rounded-2xl border border-hairline bg-surface p-6 space-y-5">
+      <div className="flex items-center justify-between gap-4 border-b border-hairline pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft text-accent-text border border-accent-border">
             <FileText className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-zinc-900 dark:text-white">Immutable Audit Log</h3>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Latest 50 administrative actions recorded server-side.</p>
+            <h3 className="text-base font-semibold text-ink">Immutable Audit Log</h3>
+            <p className="text-xs text-ink-secondary">Latest 50 administrative actions recorded server-side.</p>
           </div>
         </div>
-        <button type="button" onClick={loadLogs} disabled={loading} className="rounded-xl border border-zinc-200 dark:border-zinc-800 p-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-white" title="Refresh audit log">
+        <button type="button" onClick={loadLogs} disabled={loading} className="rounded-xl border border-hairline bg-surface-subtle p-2 text-ink-secondary hover:text-ink hover:border-strong" title="Refresh audit log">
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
         </button>
       </div>
 
-      {error && <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-500">{error}</div>}
+      {error && <p className="text-xs text-rose-500">{error}</p>}
 
       {loading ? (
-        <div className="flex items-center justify-center py-12 text-zinc-500">
-          <Loader2 className="h-5 w-5 animate-spin mr-2" />
+        <div className="flex items-center justify-center py-12 text-ink-secondary">
+          <Loader2 className="h-5 w-5 animate-spin mr-2 text-accent-text" />
           <span className="text-xs">Loading audit trail...</span>
         </div>
       ) : logs.length === 0 ? (
-        <div className="py-12 text-center text-xs text-zinc-500 dark:text-zinc-400">No administrative actions have been recorded yet.</div>
+        <div className="py-12 text-center text-xs text-ink-secondary">No administrative actions have been recorded yet.</div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-zinc-200 dark:border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <tr className="border-b border-hairline text-[11px] uppercase tracking-wider text-ink-muted">
                 <th className="py-3 pr-4 font-semibold">Timestamp (UK)</th>
                 <th className="py-3 px-4 font-semibold">Administrator</th>
                 <th className="py-3 px-4 font-semibold">Action</th>
@@ -84,30 +84,30 @@ export const AuditLogTab: React.FC = () => {
                 <th className="py-3 pl-4 font-semibold">Details</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800/70">
+            <tbody className="divide-y divide-hairline">
               {logs.map((entry) => (
-                <tr key={entry.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/30">
-                  <td className="py-3 pr-4 whitespace-nowrap font-mono text-[11px] text-zinc-600 dark:text-zinc-400">
+                <tr key={entry.id} className="hover:bg-surface-subtle/50">
+                  <td className="py-3 pr-4 whitespace-nowrap font-mono tabular-nums text-[11px] text-ink-secondary">
                     {new Date(entry.created_at).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'medium' })}
                   </td>
                   <td className="py-3 px-4">
-                    <div className="font-semibold text-zinc-900 dark:text-white">{entry.admin_name || 'Administrator'}</div>
-                    <div className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono">{entry.admin_email || entry.admin_id}</div>
+                    <div className="font-semibold text-ink">{entry.admin_name || 'Administrator'}</div>
+                    <div className="text-[11px] text-ink-muted font-mono">{entry.admin_email || entry.admin_id}</div>
                   </td>
                   <td className="py-3 px-4">
-                    <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${ACTION_BADGE[entry.action] || 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700'}`}>
+                    <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${ACTION_BADGE[entry.action] || 'bg-surface-subtle text-ink-secondary border-hairline'}`}>
                       {ACTION_LABEL[entry.action] || entry.action}
                     </span>
                   </td>
                   <td className="py-3 px-4">
                     {entry.target_user_id ? (
                       <>
-                        <div className="font-medium text-zinc-900 dark:text-white">{entry.target_name || 'Account'}</div>
-                        <div className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono">{entry.target_email || entry.target_user_id}</div>
+                        <div className="font-medium text-ink">{entry.target_name || 'Account'}</div>
+                        <div className="text-[11px] text-ink-muted font-mono">{entry.target_email || entry.target_user_id}</div>
                       </>
-                    ) : <span className="text-zinc-400">Platform Global</span>}
+                    ) : <span className="text-ink-muted">Platform Global</span>}
                   </td>
-                  <td className="py-3 pl-4 font-mono text-[11px] text-zinc-600 dark:text-zinc-400 max-w-xs truncate">
+                  <td className="py-3 pl-4 font-mono text-[11px] text-ink-secondary max-w-xs truncate">
                     {JSON.stringify(entry.details)}
                   </td>
                 </tr>

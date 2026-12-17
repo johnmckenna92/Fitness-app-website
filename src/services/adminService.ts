@@ -4,7 +4,6 @@ export type AdminUserFilter =
   | 'all'
   | 'free'
   | 'pro'
-  | 'athlete'
   | 'trainer'
   | 'trial'
   | 'suspended'
@@ -108,7 +107,7 @@ export const adminService = {
   grantTrial: (params: {
     target_user_id: string
     mode: 'grant' | 'revoke'
-    tier?: 'pro' | 'athlete'
+    tier?: 'pro'
     duration_days?: 7 | 30 | 3650
   }) =>
     invokeAdminAction<{

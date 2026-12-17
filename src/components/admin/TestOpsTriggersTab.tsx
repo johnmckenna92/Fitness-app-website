@@ -44,8 +44,12 @@ const PUSH_ROUTES: { value: OpsPushRoute; label: string }[] = [
 const TIER_OPTIONS: { id: OpsTestTier; label: string; description: string }[] = [
   { id: 'free', label: 'Free', description: 'Standard freemium gating' },
   { id: 'pro', label: 'Pro', description: 'Pro tier entitlements' },
-  { id: 'athlete', label: 'Athlete', description: 'Full Athlete tier' },
 ]
+
+function normaliseOpsTier(tier: string | null | undefined): OpsTestTier {
+  if (tier === 'pro' || tier === 'athlete') return 'pro'
+  return 'free'
+}
 
 function getUkCalendarMonth(offsetMonths = 0): string {
   const ukDate = new Intl.DateTimeFormat('en-CA', {
@@ -97,7 +101,7 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
   const [pushError, setPushError] = useState<string | null>(null)
   const [pushResult, setPushResult] = useState<SendTestPushResult | null>(null)
 
-  const [reviewMonth, setReviewMonth] = useState<string>(() => getUkCalendarMonth(0))
+  const [reviewMonth, setReviewMonth] = useState<string>(() => getUkCalendarMonth(-1))
   const [monthlyLoading, setMonthlyLoading] = useState(false)
   const [monthlyError, setMonthlyError] = useState<string | null>(null)
   const [monthlyResult, setMonthlyResult] = useState<TriggerMonthlyReviewResult | null>(null)
@@ -288,17 +292,17 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
   return (
     <div className="space-y-6">
       {/* 1. Target User Picker */}
-      <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-4">
+      <div className="rounded-2xl border border-hairline bg-surface p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft text-accent-text border border-accent-border">
               <UserCheck className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-base font-semibold text-zinc-900 dark:text-white">
+              <h3 className="text-base font-semibold text-ink">
                 Target Account Picker
               </h3>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs text-ink-secondary">
                 Select a test account by email or user ID before triggering operational workflows.
               </p>
             </div>
@@ -308,7 +312,7 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
             type="button"
             onClick={handleSelectCurrentUser}
             disabled={!currentUser?.id || refreshingUser}
-            className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 transition disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-accent px-3.5 py-2 text-xs font-semibold text-on-accent hover:bg-accent-hover transition-colors disabled:opacity-50"
           >
             {refreshingUser ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -320,38 +324,36 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
         </div>
 
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by email address, full name, or user UUID..."
-            className="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 pl-9 pr-3 py-2.5 text-xs text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+            className="w-full rounded-xl border border-input-border bg-input pl-9 pr-3 py-2.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
           />
         </div>
 
         {searchError && (
-          <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-500">
-            {searchError}
-          </div>
+          <p className="text-xs text-rose-500">{searchError}</p>
         )}
 
         {selectedUser && (
-          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="rounded-xl border border-accent-border bg-accent-soft p-4 flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold text-zinc-900 dark:text-white">
+                <span className="text-xs font-bold text-ink">
                   {selectedUser.full_name || 'Unnamed Account'}
                 </span>
-                <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-emerald-600 dark:text-emerald-400">
-                  Tier: {selectedUser.effective_tier}
+                <span className="rounded-full bg-accent-soft border border-accent-border px-2.5 py-0.5 text-[11px] font-semibold uppercase text-accent-text">
+                  Tier: {normaliseOpsTier(selectedUser.effective_tier)}
                 </span>
                 {selectedUser.beta_tester && (
                   <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-amber-600 dark:text-amber-400">
                     Beta Tester
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-0.5 text-[11px] font-medium text-zinc-700 dark:text-zinc-300">
+                <span className="inline-flex items-center gap-1 rounded-full border border-hairline bg-surface px-2.5 py-0.5 text-[11px] font-medium text-ink-secondary tabular-nums">
                   <Smartphone className="h-3 w-3 text-sky-500" />
                   <span>
                     {selectedUser.push_token_count}{' '}
@@ -359,7 +361,7 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
                   </span>
                 </span>
               </div>
-              <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+              <div className="text-[11px] font-mono text-ink-muted">
                 {selectedUser.email || 'No email'} &middot; {selectedUser.id}
               </div>
             </div>
@@ -368,7 +370,7 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
               type="button"
               onClick={() => selectUserById(selectedUser.id)}
               disabled={refreshingUser}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink-secondary hover:text-ink hover:border-strong"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${refreshingUser ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
@@ -379,10 +381,10 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
 
 
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+          <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
             <span>Matching Accounts</span>
             {searching && (
-              <span className="inline-flex items-center gap-1 text-emerald-500">
+              <span className="inline-flex items-center gap-1 text-accent-text">
                 <Loader2 className="h-3 w-3 animate-spin" />
                 Searching...
               </span>
@@ -396,14 +398,14 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
                   key={u.id}
                   type="button"
                   onClick={() => selectUserById(u.id)}
-                  className={`rounded-xl border p-3 text-left transition ${
+                  className={`rounded-xl border p-3 text-left transition-colors ${
                     isSelected
-                      ? 'border-emerald-500 bg-emerald-500/10'
-                      : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 hover:border-zinc-300 dark:hover:border-zinc-700'
+                      ? 'border-accent-border bg-accent-soft'
+                      : 'border-hairline bg-surface-subtle hover:border-strong'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-xs font-semibold text-zinc-900 dark:text-white">
+                    <span className="truncate text-xs font-semibold text-ink">
                       {u.full_name || 'Unnamed Account'}
                     </span>
                     <div className="flex shrink-0 items-center gap-1">
@@ -412,15 +414,15 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
                           Beta
                         </span>
                       )}
-                      <span className="rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-0.5 text-[10px] font-semibold uppercase text-zinc-600 dark:text-zinc-300">
-                        {u.effective_tier}
+                      <span className="rounded-full border border-hairline bg-surface px-2 py-0.5 text-[10px] font-semibold uppercase text-ink-secondary">
+                        {normaliseOpsTier(u.effective_tier)}
                       </span>
                     </div>
                   </div>
-                  <div className="mt-1 truncate text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                  <div className="mt-1 truncate text-[11px] font-mono text-ink-muted">
                     {u.email || u.id}
                   </div>
-                  <div className="mt-1.5 text-[10px] text-zinc-500 dark:text-zinc-400">
+                  <div className="mt-1.5 text-[10px] text-ink-muted tabular-nums">
                     {u.push_token_count} registered {u.push_token_count === 1 ? 'device' : 'devices'}
                   </div>
                 </button>
@@ -431,24 +433,24 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
       </div>
 
       {/* 2. Quick Tier Switcher */}
-      <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 space-y-4">
-        <div className="flex items-center gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-4">
+      <div className="rounded-2xl border border-hairline bg-surface p-6 space-y-4">
+        <div className="flex items-center gap-3 border-b border-hairline pb-4">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500 border border-amber-500/20">
             <Zap className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-zinc-900 dark:text-white">
+            <h3 className="text-base font-semibold text-ink">
               Quick Tier Switcher (Paywall Testing)
             </h3>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Switch the selected account between Free, Pro, and Athlete to verify freemium gating on-device.
+            <p className="text-xs text-ink-secondary">
+              Switch the selected account between Free and Pro to verify freemium gating on-device.
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {TIER_OPTIONS.map((t) => {
-            const isCurrent = selectedUser?.effective_tier === t.id
+            const isCurrent = normaliseOpsTier(selectedUser?.effective_tier) === t.id && Boolean(selectedUser)
             const isLoading = tierLoading === t.id
             return (
               <button
@@ -456,38 +458,32 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
                 type="button"
                 disabled={!selectedUser || tierLoading !== null}
                 onClick={() => handleSetTier(t.id)}
-                className={`rounded-xl border p-4 text-left transition disabled:opacity-50 ${
+                className={`rounded-xl border p-4 text-left transition-colors disabled:opacity-50 ${
                   isCurrent
-                    ? 'border-emerald-500 bg-emerald-500/10'
-                    : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 hover:border-emerald-500/40'
+                    ? 'border-accent-border bg-accent-soft'
+                    : 'border-hairline bg-surface-subtle hover:border-strong'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wide text-zinc-900 dark:text-white">
+                  <span className="text-xs font-bold uppercase tracking-wide text-ink">
                     {t.label}
                   </span>
                   {isLoading ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-500" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-accent-text" />
                   ) : isCurrent ? (
-                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    <Check className="h-3.5 w-3.5 text-accent-text" />
                   ) : null}
                 </div>
-                <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">{t.description}</p>
+                <p className="mt-1 text-[11px] text-ink-secondary">{t.description}</p>
               </button>
             )
           })}
         </div>
 
         {tierFeedback && (
-          <div
-            className={`rounded-xl border px-4 py-2.5 text-xs ${
-              tierFeedback.type === 'ok'
-                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                : 'border-rose-500/30 bg-rose-500/10 text-rose-500'
-            }`}
-          >
+          <p className={`text-xs ${tierFeedback.type === 'ok' ? 'text-accent-text' : 'text-rose-500'}`}>
             {tierFeedback.text}
-          </div>
+          </p>
         )}
       </div>
 
@@ -497,17 +493,17 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
         {/* Generate Weekly Report */}
         <form
           onSubmit={handleGenerateWeeklyReport}
-          className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 space-y-5"
+          className="rounded-2xl border border-hairline bg-surface p-6 space-y-5"
         >
-          <div className="flex items-center gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-4">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+          <div className="flex items-center gap-3 border-b border-hairline pb-4">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft text-accent-text border border-accent-border">
               <Calendar className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-base font-semibold text-zinc-900 dark:text-white">
+              <h3 className="text-base font-semibold text-ink">
                 Generate Weekly Report
               </h3>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs text-ink-secondary">
                 Invoke on-demand report generation without waiting for the scheduled job.
               </p>
             </div>
@@ -517,7 +513,7 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
             <div className="flex items-center justify-between">
               <label
                 htmlFor="ops-week-start"
-                className="text-xs font-semibold text-zinc-700 dark:text-zinc-300"
+                className="text-xs font-semibold text-ink-secondary"
               >
                 Week Start Date (Monday)
               </label>
@@ -525,14 +521,14 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
                 <button
                   type="button"
                   onClick={() => setWeekStartDate(getMondayIso(-1))}
-                  className="rounded-md border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 text-[10px] font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+                  className="rounded-md border border-hairline bg-surface-subtle px-2 py-0.5 text-[10px] font-medium text-ink-secondary hover:text-ink"
                 >
                   Last Monday
                 </button>
                 <button
                   type="button"
                   onClick={() => setWeekStartDate(getMondayIso(0))}
-                  className="rounded-md border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 text-[10px] font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+                  className="rounded-md border border-hairline bg-surface-subtle px-2 py-0.5 text-[10px] font-medium text-ink-secondary hover:text-ink"
                 >
                   This Monday
                 </button>
@@ -544,16 +540,16 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
               required
               value={weekStartDate}
               onChange={(e) => setWeekStartDate(e.target.value)}
-              className="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+              className="w-full rounded-xl border border-input-border bg-input px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent"
             />
           </div>
 
-          <label className="flex items-center gap-2.5 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer select-none">
+          <label className="flex items-center gap-2.5 text-xs text-ink-secondary cursor-pointer select-none">
             <input
               type="checkbox"
               checked={sendPushOnReport}
               onChange={(e) => setSendPushOnReport(e.target.checked)}
-              className="h-4 w-4 rounded border-zinc-300 dark:border-zinc-700 text-emerald-500 focus:ring-emerald-500"
+              className="h-4 w-4 rounded border-input-border bg-input text-accent focus:ring-accent"
             />
             <span>Send push notification on completion</span>
           </label>
@@ -561,7 +557,7 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
           <button
             type="submit"
             disabled={!selectedUser || reportLoading}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 transition disabled:opacity-50"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs font-semibold text-on-accent hover:bg-accent-hover transition-colors disabled:opacity-50"
           >
             {reportLoading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -574,28 +570,28 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
           </button>
 
           {reportError && (
-            <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-500">
+            <p className="flex items-start gap-2 text-xs text-rose-500">
               <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
               <span>{reportError}</span>
-            </div>
+            </p>
           )}
 
           {reportResult && (
-            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-3.5 space-y-2">
+            <div className="rounded-xl border border-hairline bg-surface-subtle p-3.5 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-accent-text">
                   Returned Summary Payload
                 </span>
                 <button
                   type="button"
                   onClick={handleCopyReport}
-                  className="inline-flex items-center gap-1 text-[11px] text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
+                  className="inline-flex items-center gap-1 text-[11px] text-ink-secondary hover:text-ink"
                 >
-                  {copiedReport ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+                  {copiedReport ? <Check className="h-3 w-3 text-accent-text" /> : <Copy className="h-3 w-3" />}
                   <span>{copiedReport ? 'Copied' : 'Copy JSON'}</span>
                 </button>
               </div>
-              <pre className="max-h-64 overflow-auto rounded-lg bg-zinc-900 text-zinc-100 p-3 text-[11px] font-mono leading-relaxed">
+              <pre className="max-h-64 overflow-auto rounded-lg bg-surface border border-hairline text-ink p-3 text-[11px] font-mono leading-relaxed">
                 {JSON.stringify(reportResult, null, 2)}
               </pre>
             </div>
@@ -605,17 +601,17 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
         {/* Send Test Push Notification */}
         <form
           onSubmit={handleSendTestPush}
-          className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 space-y-5"
+          className="rounded-2xl border border-hairline bg-surface p-6 space-y-5"
         >
-          <div className="flex items-center gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-4">
+          <div className="flex items-center gap-3 border-b border-hairline pb-4">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/10 text-sky-500 border border-sky-500/20">
               <Bell className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-base font-semibold text-zinc-900 dark:text-white">
+              <h3 className="text-base font-semibold text-ink">
                 Send Test Push Notification
               </h3>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs text-ink-secondary">
                 Dispatch a live Expo push notification and inspect raw ticket responses inline.
               </p>
             </div>
@@ -625,7 +621,7 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
             <div className="space-y-1.5">
               <label
                 htmlFor="ops-push-title"
-                className="text-xs font-semibold text-zinc-700 dark:text-zinc-300"
+                className="text-xs font-semibold text-ink-secondary"
               >
                 Notification Title
               </label>
@@ -635,14 +631,14 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
                 required
                 value={pushTitle}
                 onChange={(e) => setPushTitle(e.target.value)}
-                className="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500/40"
+                className="w-full rounded-xl border border-input-border bg-input px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="ops-push-body"
-                className="text-xs font-semibold text-zinc-700 dark:text-zinc-300"
+                className="text-xs font-semibold text-ink-secondary"
               >
                 Notification Body
               </label>
@@ -652,14 +648,14 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
                 required
                 value={pushBody}
                 onChange={(e) => setPushBody(e.target.value)}
-                className="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500/40"
+                className="w-full rounded-xl border border-input-border bg-input px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="ops-push-route"
-                className="text-xs font-semibold text-zinc-700 dark:text-zinc-300"
+                className="text-xs font-semibold text-ink-secondary"
               >
                 Target Deep-Link Route
               </label>
@@ -667,7 +663,7 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
                 id="ops-push-route"
                 value={pushRoute}
                 onChange={(e) => setPushRoute(e.target.value as OpsPushRoute)}
-                className="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500/40"
+                className="w-full rounded-xl border border-input-border bg-input px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent"
               >
                 {PUSH_ROUTES.map((r) => (
                   <option key={r.value} value={r.value}>
@@ -681,7 +677,7 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
           <button
             type="submit"
             disabled={!selectedUser || pushLoading}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-2.5 text-xs font-semibold text-zinc-950 hover:bg-sky-400 transition disabled:opacity-50"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-2.5 text-xs font-semibold text-white hover:bg-sky-600 transition-colors disabled:opacity-50"
           >
             {pushLoading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -694,21 +690,21 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
           </button>
 
           {pushError && (
-            <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-500">
+            <p className="flex items-start gap-2 text-xs text-rose-500">
               <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
               <span>{pushError}</span>
-            </div>
+            </p>
           )}
 
           {pushResult && (
-            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-3.5 space-y-2">
+            <div className="rounded-xl border border-hairline bg-surface-subtle p-3.5 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-500 tabular-nums">
                   Expo Push API Ticket Response ({pushResult.token_count}{' '}
                   {pushResult.token_count === 1 ? 'token' : 'tokens'})
                 </span>
               </div>
-              <pre className="max-h-64 overflow-auto rounded-lg bg-zinc-900 text-zinc-100 p-3 text-[11px] font-mono leading-relaxed">
+              <pre className="max-h-64 overflow-auto rounded-lg bg-surface border border-hairline text-ink p-3 text-[11px] font-mono leading-relaxed">
                 {JSON.stringify(pushResult, null, 2)}
               </pre>
             </div>
@@ -717,17 +713,17 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
       </div>
 
       {/* 5. Monthly MacroStack Review & Beta-Tester QA Controls */}
-      <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-4">
+      <div className="rounded-2xl border border-hairline bg-surface p-6 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft text-accent-text border border-accent-border">
               <BarChart3 className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-base font-semibold text-zinc-900 dark:text-white">
+              <h3 className="text-base font-semibold text-ink">
                 Monthly MacroStack Review
               </h3>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs text-ink-secondary">
                 Compute a deterministic monthly statement from existing logs and notify the target user when unlocked.
               </p>
             </div>
@@ -740,7 +736,7 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
               <div className="flex items-center justify-between">
                 <label
                   htmlFor="ops-review-month"
-                  className="text-xs font-semibold text-zinc-700 dark:text-zinc-300"
+                  className="text-xs font-semibold text-ink-secondary"
                 >
                   Calendar Month (UK)
                 </label>
@@ -748,14 +744,14 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
                   <button
                     type="button"
                     onClick={() => setReviewMonth(getUkCalendarMonth(-1))}
-                    className="rounded-md border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 text-[10px] font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+                    className="rounded-md border border-hairline bg-surface-subtle px-2 py-0.5 text-[10px] font-medium text-ink-secondary hover:text-ink"
                   >
                     Previous Month
                   </button>
                   <button
                     type="button"
                     onClick={() => setReviewMonth(getUkCalendarMonth(0))}
-                    className="rounded-md border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 text-[10px] font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+                    className="rounded-md border border-hairline bg-surface-subtle px-2 py-0.5 text-[10px] font-medium text-ink-secondary hover:text-ink"
                   >
                     This Month
                   </button>
@@ -768,14 +764,14 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
                 max={getUkCalendarMonth(0)}
                 value={reviewMonth}
                 onChange={(e) => setReviewMonth(e.target.value)}
-                className="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                className="w-full rounded-xl border border-input-border bg-input px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent"
               />
             </div>
 
             <button
               type="submit"
               disabled={!selectedUser || monthlyLoading || qaActionLoading}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 transition disabled:opacity-50"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs font-semibold text-on-accent hover:bg-accent-hover transition-colors disabled:opacity-50"
             >
               {monthlyLoading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -790,35 +786,45 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
         </form>
 
         {monthlyError && (
-          <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-500">
+          <p className="flex items-start gap-2 text-xs text-rose-500">
             <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
             <span>{monthlyError}</span>
-          </div>
+          </p>
         )}
 
         {monthlyResult && (
-          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 text-xs space-y-1.5">
-            <div className="font-semibold text-emerald-600 dark:text-emerald-400">
+          <div className="rounded-xl border border-accent-border bg-accent-soft p-4 text-xs space-y-1.5">
+            <div className="font-semibold text-accent-text">
               {monthlyResult.unlocked
                 ? `Monthly Review Unlocked (${monthlyResult.month_start_date})`
+                : monthlyResult.status === 'in_progress_qualified'
+                ? `Current Month Qualified — Countdown Active (${monthlyResult.month_start_date})`
+                : monthlyResult.status === 'in_progress_qualifying'
+                ? `Current Month Qualifying (${monthlyResult.days_logged}/10 logged days)`
                 : `Monthly Review Locked (${monthlyResult.days_logged}/10 logged days)`}
             </div>
-            <div className="text-zinc-700 dark:text-zinc-300">
+            <div className="text-ink-secondary tabular-nums">
               {monthlyResult.review
                 ? `Consistency: ${monthlyResult.review.consistency_pct}% · On-Track Days: ${monthlyResult.review.on_track_days} · Notification sent: ${monthlyResult.notification_sent ? 'Yes' : 'No'}`
-                : `Logged days recorded: ${monthlyResult.days_logged}. At least 10 logged days are required to unlock and notify.`}
+                : monthlyResult.status === 'in_progress_qualified' || monthlyResult.status === 'in_progress_qualifying'
+                ? `Logged days recorded: ${monthlyResult.days_logged}. Releases on ${monthlyResult.release_date ?? '1st of next month'} (${monthlyResult.days_until_release ?? 0} day(s) remaining).`
+                : `Logged days recorded: ${monthlyResult.days_logged}. At least 10 logged days are required in a completed calendar month to unlock and notify.`}
             </div>
           </div>
         )}
         {qaSeedResult && (
           <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-xs space-y-1.5">
             <div className="font-semibold text-amber-600 dark:text-amber-400">
-              QA Monthly Data Seeded ({qaSeedResult.month_start_date})
+              {qaSeedResult.unlocked
+                ? `QA Monthly Data Seeded & Unlocked (${qaSeedResult.month_start_date})`
+                : `QA Monthly Data Seeded — Countdown State (${qaSeedResult.month_start_date})`}
             </div>
-            <div className="text-zinc-700 dark:text-zinc-300">
+            <div className="text-ink-secondary tabular-nums">
               Seeded {qaSeedResult.seeded_daily_logs} tagged meal logs and {qaSeedResult.seeded_weight_logs} weigh-ins ·{' '}
               {qaSeedResult.review
                 ? `Consistency: ${qaSeedResult.review.consistency_pct}% · On-Track Days: ${qaSeedResult.review.on_track_days} · `
+                : qaSeedResult.release_date
+                ? `Qualified (${qaSeedResult.days_logged} days), releases ${qaSeedResult.release_date} · `
                 : ''}
               Notification sent: {qaSeedResult.notification_sent ? 'Yes' : 'No'}
             </div>
@@ -826,11 +832,11 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
         )}
 
         {qaClearResult && (
-          <div className="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-4 text-xs space-y-1">
-            <div className="font-semibold text-zinc-900 dark:text-white">
+          <div className="rounded-xl border border-hairline bg-surface-subtle p-4 text-xs space-y-1">
+            <div className="font-semibold text-ink">
               QA Monthly Data Cleared ({qaClearResult.month_start_date})
             </div>
-            <div className="text-zinc-600 dark:text-zinc-400">
+            <div className="text-ink-secondary tabular-nums">
               Removed {qaClearResult.cleared_daily_logs} tagged meal logs, {qaClearResult.cleared_weight_logs} QA weigh-ins,{' '}
               {qaClearResult.cleared_reviews} monthly statement(s), and {qaClearResult.cleared_notifications} notification(s).
             </div>
@@ -844,7 +850,7 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
               <h4 className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
                 Beta-Tester QA Controls
               </h4>
-              <p className="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400">
+              <p className="mt-0.5 text-[11px] text-ink-secondary">
                 Synthetic QA seeding and cleanup are strictly blocked server-side for non-beta accounts.
               </p>
             </div>
@@ -860,7 +866,7 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
               type="button"
               disabled={!selectedUser || !selectedUser.beta_tester || monthlyLoading || qaActionLoading}
               onClick={() => setQaConfirmAction('seed')}
-              className="inline-flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/15 px-4 py-2 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 transition disabled:opacity-45"
+              className="inline-flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/15 px-4 py-2 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 transition-colors disabled:opacity-45"
             >
               <Database className="h-3.5 w-3.5" />
               <span>Seed QA Monthly Data (Beta Testers Only)</span>
@@ -870,7 +876,7 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
               type="button"
               disabled={!selectedUser || !selectedUser.beta_tester || monthlyLoading || qaActionLoading}
               onClick={() => setQaConfirmAction('clear')}
-              className="inline-flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition disabled:opacity-45"
+              className="inline-flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-500 hover:bg-rose-500/20 transition-colors disabled:opacity-45"
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span>Clear QA Data</span>
@@ -881,7 +887,7 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
       {/* Custom Themed QA Confirmation Modal (zero native window.confirm) */}
       {qaConfirmAction && selectedUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
-          <div className="w-full max-w-md rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-2xl border border-hairline bg-surface p-6 space-y-4 text-ink">
             <div className="flex items-start gap-3">
               <div
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
@@ -897,12 +903,12 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
                 )}
               </div>
               <div>
-                <h4 className="text-sm font-bold text-zinc-900 dark:text-white">
+                <h4 className="text-sm font-bold text-ink">
                   {qaConfirmAction === 'seed'
                     ? 'Confirm QA Monthly Data Seed'
                     : 'Confirm QA Monthly Data Cleanup'}
                 </h4>
-                <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                <p className="mt-1 text-xs text-ink-secondary leading-relaxed">
                   {qaConfirmAction === 'seed'
                     ? `Insert deterministic [QA]-tagged meal logs and weigh-ins for ${selectedUser.email || selectedUser.id} in ${reviewMonth}-01, compute the Monthly MacroStack Review, and send a clickable notification?`
                     : `Remove all [QA]-tagged meal logs, seeded QA weigh-ins, the ${reviewMonth}-01 monthly statement, and QA notifications for ${selectedUser.email || selectedUser.id}? Real user logs and weigh-ins will not be touched.`}
@@ -915,7 +921,7 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
                 type="button"
                 disabled={qaActionLoading}
                 onClick={() => setQaConfirmAction(null)}
-                className="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 disabled:opacity-50"
+                className="rounded-xl border border-hairline bg-surface-subtle px-4 py-2 text-xs font-semibold text-ink-secondary hover:text-ink hover:border-strong disabled:opacity-50"
               >
                 Cancel
               </button>

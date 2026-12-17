@@ -139,26 +139,26 @@ export const SingleUseInviteGenerator = ({
   }
 
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 backdrop-blur space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-zinc-800">
+    <div className="rounded-xl border border-hairline bg-surface p-6 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-hairline">
         <div className="flex items-center space-x-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent-text border border-accent-border">
             <Key className="h-4 w-4" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-base font-semibold text-white">Single-Use Invite Link Dispatcher</h3>
+              <h3 className="text-base font-semibold text-ink">Single-Use Invite Link Dispatcher</h3>
               <span
-                className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold border ${
+                className={`rounded-full px-2 py-0.5 font-mono tabular-nums text-[10px] font-bold border ${
                   isAtCapacity
-                    ? 'border-rose-500/30 bg-rose-500/10 text-rose-400'
-                    : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+                    ? 'border-rose-500/30 bg-rose-500/10 text-rose-500'
+                    : 'border-accent-border bg-accent-soft text-accent-text'
                 }`}
               >
                 {occupiedSeats} / {maxClients >= 9999 ? '∞' : maxClients} Seats
               </span>
             </div>
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-ink-secondary">
               Generate one-time onboarding links that automatically link new clients to this workspace
             </p>
           </div>
@@ -167,7 +167,7 @@ export const SingleUseInviteGenerator = ({
         <button
           onClick={handleGenerate}
           disabled={creating || isAtCapacity}
-          className="flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-emerald-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-on-accent hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>{creating ? 'Generating...' : isAtCapacity ? 'Seat Limit Reached' : 'Generate New Link'}</span>
@@ -175,50 +175,50 @@ export const SingleUseInviteGenerator = ({
       </div>
 
       {isAtCapacity && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-500">
           <div className="flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
+            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500" />
             <span>
-              Your roster is at capacity ({occupiedSeats}/{maxClients} active or frozen seats occupied). Deactivate a client or upgrade seat capacity to invite more athletes.
+              Your roster is at capacity (<span className="tabular-nums">{occupiedSeats}/{maxClients}</span> active or frozen seats occupied). Deactivate a client or upgrade seat capacity to invite more athletes.
             </span>
           </div>
           <Link
             to="/add-ons"
-            className="rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-bold text-zinc-950 hover:bg-amber-300 transition-colors shrink-0"
+            className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-600 transition-colors shrink-0"
           >
             Upgrade Seat Capacity
           </Link>
         </div>
       )}
 
-      <div className="divide-y divide-zinc-800">
+      <div className="divide-y divide-hairline">
         {invites.length === 0 ? (
-          <div className="py-6 text-center text-xs text-zinc-500">
+          <div className="py-6 text-center text-xs text-ink-muted">
             No single-use invite codes active. Click &quot;Generate New Link&quot; above to onboard a client.
           </div>
         ) : (
           invites.map((inv) => (
             <div key={inv.id} className="flex items-center justify-between py-3 text-xs">
               <div className="flex items-center space-x-3">
-                <Link2 className="h-4 w-4 text-zinc-500" />
+                <Link2 className="h-4 w-4 text-ink-muted" />
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-white">{inv.invite_code}</span>
+                    <span className="font-mono tabular-nums font-bold text-ink">{inv.invite_code}</span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase ${
                         inv.status === 'active'
-                          ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                          ? 'bg-accent-soft text-accent-text border border-accent-border'
                           : inv.status === 'used'
-                          ? 'bg-zinc-800 text-zinc-400'
+                          ? 'bg-surface-subtle text-ink-secondary border border-hairline'
                           : inv.status === 'revoked'
-                          ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-                          : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
+                          ? 'bg-amber-500/10 text-amber-500 border border-amber-500/20'
+                          : 'bg-rose-500/10 text-rose-500 border border-rose-500/20'
                       }`}
                     >
                       {inv.status}
                     </span>
                   </div>
-                  <p className="text-[10px] text-zinc-500 mt-0.5">
+                  <p className="text-[10px] tabular-nums text-ink-muted mt-0.5">
                     Expires: {new Date(inv.expires_at).toLocaleDateString('en-GB')}
                   </p>
                 </div>
@@ -228,7 +228,7 @@ export const SingleUseInviteGenerator = ({
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => handleCopyCode(inv.invite_code)}
-                    className="flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-400 hover:bg-emerald-500/20 transition-colors"
+                    className="flex items-center gap-1.5 rounded-lg border border-accent-border bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent-text hover:bg-surface-subtle transition-colors"
                     title="Copy unique MS-XXXXXX code"
                   >
                     {copiedCode === inv.invite_code && copiedType === 'code' ? (
@@ -245,13 +245,13 @@ export const SingleUseInviteGenerator = ({
                   </button>
                   <button
                     onClick={() => handleCopyLink(inv.invite_code)}
-                    className="flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs text-zinc-300 hover:text-white transition-colors"
+                    className="flex items-center gap-1.5 rounded-lg border border-hairline bg-surface-subtle px-3 py-1.5 text-xs text-ink-secondary hover:text-ink transition-colors"
                     title="Copy onboarding signup link"
                   >
                     {copiedCode === inv.invite_code && copiedType === 'link' ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-emerald-400" />
-                        <span className="text-emerald-400">Link Copied</span>
+                        <Check className="h-3.5 w-3.5 text-accent-text" />
+                        <span className="text-accent-text">Link Copied</span>
                       </>
                     ) : (
                       <>
@@ -262,7 +262,7 @@ export const SingleUseInviteGenerator = ({
                   </button>
                   <button
                     onClick={() => handleRevoke(inv.id)}
-                    className="flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-medium text-rose-400 hover:bg-rose-500/20 transition-colors"
+                    className="flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-medium text-rose-500 hover:bg-rose-500/20 transition-colors"
                     title="Revoke and cancel this invite link"
                   >
                     <XCircle className="h-3.5 w-3.5" />
@@ -270,7 +270,7 @@ export const SingleUseInviteGenerator = ({
                   </button>
                 </div>
               ) : (
-                <span className="text-zinc-600 text-[11px] capitalize">{inv.status}</span>
+                <span className="text-ink-muted text-[11px] capitalize">{inv.status}</span>
               )}
             </div>
           ))
