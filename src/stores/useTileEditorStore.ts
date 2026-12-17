@@ -96,8 +96,8 @@ export const CATALOG_TILES: Omit<TileConfig, 'order' | 'isPinned' | 'visible'>[]
   {
     id: 'meet_coach',
     type: 'MeetCoachWidget',
-    title: 'Meet Your Coach',
-    description: 'Coach profile card, credentials, and direct support channel for linked clients.',
+    title: 'Your Coach Hub',
+    description: 'Direct access to coach profile, shared documents, and Q&A for linked clients.',
     props: {},
   },
   {

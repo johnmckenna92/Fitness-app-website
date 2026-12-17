@@ -39,6 +39,285 @@ export type Database = {
   }
   public: {
     Tables: {
+      coach_documents: {
+        Row: {
+          id: string
+          trainer_id: string
+          client_id: string
+          title: string
+          category: 'training_plan' | 'nutrition_guide' | 'check_in' | 'protocol' | 'general'
+          storage_path: string
+          file_name: string
+          mime_type: string
+          file_size_bytes: number
+          viewed_by_client_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          trainer_id: string
+          client_id: string
+          title: string
+          category?: 'training_plan' | 'nutrition_guide' | 'check_in' | 'protocol' | 'general'
+          storage_path: string
+          file_name: string
+          mime_type: string
+          file_size_bytes: number
+          viewed_by_client_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          trainer_id?: string
+          client_id?: string
+          title?: string
+          category?: 'training_plan' | 'nutrition_guide' | 'check_in' | 'protocol' | 'general'
+          storage_path?: string
+          file_name?: string
+          mime_type?: string
+          file_size_bytes?: number
+          viewed_by_client_at?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+      coach_qa_messages: {
+        Row: {
+          id: string
+          client_id: string
+          trainer_id: string
+          sender_id: string
+          sender_role: 'client' | 'trainer'
+          body: string
+          read_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          client_id: string
+          trainer_id: string
+          sender_id: string
+          sender_role: 'client' | 'trainer'
+          body: string
+          read_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          client_id?: string
+          trainer_id?: string
+          sender_id?: string
+          sender_role?: 'client' | 'trainer'
+          body?: string
+          read_at?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+      progress_photo_requests: {
+        Row: {
+          id: string
+          trainer_id: string
+          client_id: string
+          due_date: string | null
+          note: string | null
+          status: 'pending' | 'completed' | 'dismissed'
+          completed_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          trainer_id: string
+          client_id: string
+          due_date?: string | null
+          note?: string | null
+          status?: 'pending' | 'completed' | 'dismissed'
+          completed_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          trainer_id?: string
+          client_id?: string
+          due_date?: string | null
+          note?: string | null
+          status?: 'pending' | 'completed' | 'dismissed'
+          completed_at?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+      progress_photos: {
+        Row: {
+          id: string
+          user_id: string
+          check_in_date: string
+          angle: 'front' | 'side' | 'back'
+          storage_path: string
+          weight_kg: number | null
+          social_sharing_consent: boolean
+          social_consent_updated_at: string | null
+          request_id: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          check_in_date: string
+          angle: 'front' | 'side' | 'back'
+          storage_path: string
+          weight_kg?: number | null
+          social_sharing_consent?: boolean
+          social_consent_updated_at?: string | null
+          request_id?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          check_in_date?: string
+          angle?: 'front' | 'side' | 'back'
+          storage_path?: string
+          weight_kg?: number | null
+          social_sharing_consent?: boolean
+          social_consent_updated_at?: string | null
+          request_id?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+      monthly_reviews: {
+        Row: {
+          id: string
+          user_id: string
+          month_start_date: string
+          days_logged: number
+          on_track_days: number
+          consistency_pct: number
+          protein_hit_days: number
+          longest_streak_days: number
+          avg_calories: number
+          avg_protein: number
+          strongest_day_label: string | null
+          trickiest_day_label: string | null
+          weight_start_kg: number | null
+          weight_end_kg: number | null
+          weight_delta_kg: number | null
+          top_meals: Json
+          skipped_meals: Json
+          next_month_focus: Json
+          since_day_one: Json | null
+          headline: string | null
+          headline_generated_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          month_start_date: string
+          days_logged?: number
+          on_track_days?: number
+          consistency_pct?: number
+          protein_hit_days?: number
+          longest_streak_days?: number
+          avg_calories?: number
+          avg_protein?: number
+          strongest_day_label?: string | null
+          trickiest_day_label?: string | null
+          weight_start_kg?: number | null
+          weight_end_kg?: number | null
+          weight_delta_kg?: number | null
+          top_meals?: Json
+          skipped_meals?: Json
+          next_month_focus?: Json
+          since_day_one?: Json | null
+          headline?: string | null
+          headline_generated_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          month_start_date?: string
+          days_logged?: number
+          on_track_days?: number
+          consistency_pct?: number
+          protein_hit_days?: number
+          longest_streak_days?: number
+          avg_calories?: number
+          avg_protein?: number
+          strongest_day_label?: string | null
+          trickiest_day_label?: string | null
+          weight_start_kg?: number | null
+          weight_end_kg?: number | null
+          weight_delta_kg?: number | null
+          top_meals?: Json
+          skipped_meals?: Json
+          next_month_focus?: Json
+          since_day_one?: Json | null
+          headline?: string | null
+          headline_generated_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      daily_activity_summaries: {
+        Row: {
+          id: string
+          user_id: string
+          summary_date: string
+          steps_total: number
+          active_calories_kcal: number
+          total_calories_kcal: number | null
+          workout_count: number
+          workout_minutes: number
+          workout_types: string[]
+          avg_heart_rate_bpm: number | null
+          max_heart_rate_bpm: number | null
+          resting_heart_rate_bpm: number | null
+          sleep_duration_minutes: number | null
+          source_summary: string | null
+          synced_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          summary_date: string
+          steps_total?: number
+          active_calories_kcal?: number
+          total_calories_kcal?: number | null
+          workout_count?: number
+          workout_minutes?: number
+          workout_types?: string[]
+          avg_heart_rate_bpm?: number | null
+          max_heart_rate_bpm?: number | null
+          resting_heart_rate_bpm?: number | null
+          sleep_duration_minutes?: number | null
+          source_summary?: string | null
+          synced_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          summary_date?: string
+          steps_total?: number
+          active_calories_kcal?: number
+          total_calories_kcal?: number | null
+          workout_count?: number
+          workout_minutes?: number
+          workout_types?: string[]
+          avg_heart_rate_bpm?: number | null
+          max_heart_rate_bpm?: number | null
+          resting_heart_rate_bpm?: number | null
+          sleep_duration_minutes?: number | null
+          source_summary?: string | null
+          synced_at?: string
+        }
+        Relationships: []
+      }
       daily_logs: {
         Row: {
           barcode: string | null
@@ -115,6 +394,8 @@ export type Database = {
           target_fats: number | null
           target_protein: number | null
           trainer_bio: string | null
+          coach_check_in_days: number[]
+          coach_working_hours: string | null
           account_status: string
           account_number: string | null
           assigned_meal_template_id?: string | null
@@ -137,6 +418,7 @@ export type Database = {
           weigh_in_day: number | null
           weigh_in_time: string | null
           trainer_data_sharing_consented_at: string | null
+          share_activity_with_coach?: boolean
           is_super_admin: boolean
           is_banned: boolean
           banned_reason: string | null
@@ -168,6 +450,8 @@ export type Database = {
           target_fats?: number | null
           target_protein?: number | null
           trainer_bio?: string | null
+          coach_check_in_days?: number[]
+          coach_working_hours?: string | null
           account_status?: string
           account_number?: string | null
           client_state?: string | null
@@ -220,6 +504,8 @@ export type Database = {
           target_fats?: number | null
           target_protein?: number | null
           trainer_bio?: string | null
+          coach_check_in_days?: number[]
+          coach_working_hours?: string | null
           account_status?: string
           account_number?: string | null
           client_state?: string | null
@@ -1187,6 +1473,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      mark_coach_documents_viewed: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      mark_coach_qa_read: {
+        Args: { p_client_id?: string }
+        Returns: undefined
+      }
       record_swipe: {
         Args: { p_recipe_id: number; p_action: string }
         Returns: Json

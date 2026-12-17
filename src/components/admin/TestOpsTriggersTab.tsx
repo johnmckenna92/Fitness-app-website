@@ -1,26 +1,32 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import {
   AlertTriangle,
+  BarChart3,
   Bell,
   Calendar,
   Check,
   Copy,
+  Database,
   Loader2,
   RefreshCw,
   Search,
   ShieldCheck,
   Smartphone,
+  Trash2,
   UserCheck,
   Zap,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import {
   adminOpsService,
+  type ClearMonthlyReviewQaResult,
   type GenerateWeeklyReportResult,
   type OpsPushRoute,
   type OpsTargetUser,
   type OpsTestTier,
+  type SeedMonthlyReviewQaResult,
   type SendTestPushResult,
+  type TriggerMonthlyReviewResult,
 } from '../../services/adminOpsService'
 
 interface TestOpsTriggersTabProps {
@@ -29,6 +35,7 @@ interface TestOpsTriggersTabProps {
 
 const PUSH_ROUTES: { value: OpsPushRoute; label: string }[] = [
   { value: '/weekly-report', label: '/weekly-report — Weekly Report' },
+  { value: '/monthly-review', label: '/monthly-review — Monthly MacroStack Review' },
   { value: '/daily-blueprint', label: '/daily-blueprint — Daily Blueprint' },
   { value: '/subscription', label: '/subscription — Subscription & Paywall' },
   { value: '/(tabs)', label: '/(tabs) — Home Tabs' },
@@ -39,6 +46,18 @@ const TIER_OPTIONS: { id: OpsTestTier; label: string; description: string }[] = 
   { id: 'pro', label: 'Pro', description: 'Pro tier entitlements' },
   { id: 'athlete', label: 'Athlete', description: 'Full Athlete tier' },
 ]
+
+function getUkCalendarMonth(offsetMonths = 0): string {
+  const ukDate = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/London',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
+  const [y, m] = ukDate.slice(0, 7).split('-').map(Number)
+  const dt = new Date(Date.UTC(y, m - 1 + offsetMonths, 1))
+  return dt.toISOString().slice(0, 7)
+}
 
 function getMondayIso(offsetWeeks = 0): string {
   const now = new Date()
@@ -72,11 +91,20 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
   const [copiedReport, setCopiedReport] = useState(false)
 
   const [pushTitle, setPushTitle] = useState('Weekly Performance Summary Ready')
-  const [pushBody, setPushBody] = useState('Tap to review your latest nutrition and adherence insights.')
+  const [pushBody, setPushBody] = useState('Tap to review your latest nutrition and Consistency insights.')
   const [pushRoute, setPushRoute] = useState<OpsPushRoute>('/weekly-report')
   const [pushLoading, setPushLoading] = useState(false)
   const [pushError, setPushError] = useState<string | null>(null)
   const [pushResult, setPushResult] = useState<SendTestPushResult | null>(null)
+
+  const [reviewMonth, setReviewMonth] = useState<string>(() => getUkCalendarMonth(0))
+  const [monthlyLoading, setMonthlyLoading] = useState(false)
+  const [monthlyError, setMonthlyError] = useState<string | null>(null)
+  const [monthlyResult, setMonthlyResult] = useState<TriggerMonthlyReviewResult | null>(null)
+  const [qaSeedResult, setQaSeedResult] = useState<SeedMonthlyReviewQaResult | null>(null)
+  const [qaClearResult, setQaClearResult] = useState<ClearMonthlyReviewQaResult | null>(null)
+  const [qaConfirmAction, setQaConfirmAction] = useState<'seed' | 'clear' | null>(null)
+  const [qaActionLoading, setQaActionLoading] = useState(false)
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedQuery(searchQuery.trim()), 300)
@@ -104,6 +132,11 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
     setRefreshingUser(true)
     setSearchError(null)
     setTierFeedback(null)
+    setMonthlyError(null)
+    setMonthlyResult(null)
+    setQaSeedResult(null)
+    setQaClearResult(null)
+    setQaConfirmAction(null)
     try {
       const res = await adminOpsService.getUserOpsInfo(userId)
       setSelectedUser(res.user)
@@ -206,6 +239,51 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
     }
   }
 
+  const handleTriggerMonthlyReview = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!selectedUser || !reviewMonth) return
+    setMonthlyLoading(true)
+    setMonthlyError(null)
+    setMonthlyResult(null)
+    setQaSeedResult(null)
+    setQaClearResult(null)
+    try {
+      const res = await adminOpsService.triggerMonthlyReview(selectedUser.id, `${reviewMonth}-01`)
+      setMonthlyResult(res)
+      onStateMutated?.()
+    } catch (err) {
+      setMonthlyError(err instanceof Error ? err.message : 'Monthly review trigger failed.')
+    } finally {
+      setMonthlyLoading(false)
+    }
+  }
+
+  const handleConfirmQaAction = async () => {
+    if (!selectedUser || !qaConfirmAction || !reviewMonth) return
+    setQaActionLoading(true)
+    setMonthlyError(null)
+    setMonthlyResult(null)
+    setQaSeedResult(null)
+    setQaClearResult(null)
+    try {
+      const monthStart = `${reviewMonth}-01`
+      if (qaConfirmAction === 'seed') {
+        const res = await adminOpsService.seedMonthlyReviewQa(selectedUser.id, monthStart)
+        setQaSeedResult(res)
+      } else {
+        const res = await adminOpsService.clearMonthlyReviewQa(selectedUser.id, monthStart)
+        setQaClearResult(res)
+      }
+      setQaConfirmAction(null)
+      onStateMutated?.()
+    } catch (err) {
+      setMonthlyError(err instanceof Error ? err.message : 'QA action failed.')
+      setQaConfirmAction(null)
+    } finally {
+      setQaActionLoading(false)
+    }
+  }
+
 
   return (
     <div className="space-y-6">
@@ -268,6 +346,11 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
                 <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-emerald-600 dark:text-emerald-400">
                   Tier: {selectedUser.effective_tier}
                 </span>
+                {selectedUser.beta_tester && (
+                  <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-amber-600 dark:text-amber-400">
+                    Beta Tester
+                  </span>
+                )}
                 <span className="inline-flex items-center gap-1 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-0.5 text-[11px] font-medium text-zinc-700 dark:text-zinc-300">
                   <Smartphone className="h-3 w-3 text-sky-500" />
                   <span>
@@ -323,9 +406,16 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
                     <span className="truncate text-xs font-semibold text-zinc-900 dark:text-white">
                       {u.full_name || 'Unnamed Account'}
                     </span>
-                    <span className="shrink-0 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-0.5 text-[10px] font-semibold uppercase text-zinc-600 dark:text-zinc-300">
-                      {u.effective_tier}
-                    </span>
+                    <div className="flex shrink-0 items-center gap-1">
+                      {u.beta_tester && (
+                        <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-600 dark:text-amber-400">
+                          Beta
+                        </span>
+                      )}
+                      <span className="rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-0.5 text-[10px] font-semibold uppercase text-zinc-600 dark:text-zinc-300">
+                        {u.effective_tier}
+                      </span>
+                    </div>
                   </div>
                   <div className="mt-1 truncate text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
                     {u.email || u.id}
@@ -625,6 +715,227 @@ export const TestOpsTriggersTab: React.FC<TestOpsTriggersTabProps> = ({ onStateM
           )}
         </form>
       </div>
+
+      {/* 5. Monthly MacroStack Review & Beta-Tester QA Controls */}
+      <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+              <BarChart3 className="h-4 w-4" />
+            </div>
+            <div>
+              <h3 className="text-base font-semibold text-zinc-900 dark:text-white">
+                Monthly MacroStack Review
+              </h3>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                Compute a deterministic monthly statement from existing logs and notify the target user when unlocked.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <form onSubmit={handleTriggerMonthlyReview} className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-end">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label
+                  htmlFor="ops-review-month"
+                  className="text-xs font-semibold text-zinc-700 dark:text-zinc-300"
+                >
+                  Calendar Month (UK)
+                </label>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setReviewMonth(getUkCalendarMonth(-1))}
+                    className="rounded-md border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 text-[10px] font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+                  >
+                    Previous Month
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReviewMonth(getUkCalendarMonth(0))}
+                    className="rounded-md border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 text-[10px] font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+                  >
+                    This Month
+                  </button>
+                </div>
+              </div>
+              <input
+                id="ops-review-month"
+                type="month"
+                required
+                max={getUkCalendarMonth(0)}
+                value={reviewMonth}
+                onChange={(e) => setReviewMonth(e.target.value)}
+                className="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={!selectedUser || monthlyLoading || qaActionLoading}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 transition disabled:opacity-50"
+            >
+              {monthlyLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <BarChart3 className="h-4 w-4" />
+              )}
+              <span>
+                {selectedUser ? 'Generate Monthly Review & Notify' : 'Select a Target Account First'}
+              </span>
+            </button>
+          </div>
+        </form>
+
+        {monthlyError && (
+          <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-500">
+            <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+            <span>{monthlyError}</span>
+          </div>
+        )}
+
+        {monthlyResult && (
+          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 text-xs space-y-1.5">
+            <div className="font-semibold text-emerald-600 dark:text-emerald-400">
+              {monthlyResult.unlocked
+                ? `Monthly Review Unlocked (${monthlyResult.month_start_date})`
+                : `Monthly Review Locked (${monthlyResult.days_logged}/10 logged days)`}
+            </div>
+            <div className="text-zinc-700 dark:text-zinc-300">
+              {monthlyResult.review
+                ? `Consistency: ${monthlyResult.review.consistency_pct}% · On-Track Days: ${monthlyResult.review.on_track_days} · Notification sent: ${monthlyResult.notification_sent ? 'Yes' : 'No'}`
+                : `Logged days recorded: ${monthlyResult.days_logged}. At least 10 logged days are required to unlock and notify.`}
+            </div>
+          </div>
+        )}
+        {qaSeedResult && (
+          <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-xs space-y-1.5">
+            <div className="font-semibold text-amber-600 dark:text-amber-400">
+              QA Monthly Data Seeded ({qaSeedResult.month_start_date})
+            </div>
+            <div className="text-zinc-700 dark:text-zinc-300">
+              Seeded {qaSeedResult.seeded_daily_logs} tagged meal logs and {qaSeedResult.seeded_weight_logs} weigh-ins ·{' '}
+              {qaSeedResult.review
+                ? `Consistency: ${qaSeedResult.review.consistency_pct}% · On-Track Days: ${qaSeedResult.review.on_track_days} · `
+                : ''}
+              Notification sent: {qaSeedResult.notification_sent ? 'Yes' : 'No'}
+            </div>
+          </div>
+        )}
+
+        {qaClearResult && (
+          <div className="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-4 text-xs space-y-1">
+            <div className="font-semibold text-zinc-900 dark:text-white">
+              QA Monthly Data Cleared ({qaClearResult.month_start_date})
+            </div>
+            <div className="text-zinc-600 dark:text-zinc-400">
+              Removed {qaClearResult.cleared_daily_logs} tagged meal logs, {qaClearResult.cleared_weight_logs} QA weigh-ins,{' '}
+              {qaClearResult.cleared_reviews} monthly statement(s), and {qaClearResult.cleared_notifications} notification(s).
+            </div>
+          </div>
+        )}
+
+        {/* Clearly separated Beta-Tester QA Controls */}
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                Beta-Tester QA Controls
+              </h4>
+              <p className="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400">
+                Synthetic QA seeding and cleanup are strictly blocked server-side for non-beta accounts.
+              </p>
+            </div>
+            {selectedUser && !selectedUser.beta_tester && (
+              <span className="rounded-full border border-rose-500/30 bg-rose-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-rose-500">
+                Disabled: Target is not a beta tester
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              disabled={!selectedUser || !selectedUser.beta_tester || monthlyLoading || qaActionLoading}
+              onClick={() => setQaConfirmAction('seed')}
+              className="inline-flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/15 px-4 py-2 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 transition disabled:opacity-45"
+            >
+              <Database className="h-3.5 w-3.5" />
+              <span>Seed QA Monthly Data (Beta Testers Only)</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={!selectedUser || !selectedUser.beta_tester || monthlyLoading || qaActionLoading}
+              onClick={() => setQaConfirmAction('clear')}
+              className="inline-flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition disabled:opacity-45"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>Clear QA Data</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      {/* Custom Themed QA Confirmation Modal (zero native window.confirm) */}
+      {qaConfirmAction && selectedUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
+          <div className="w-full max-w-md rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 shadow-2xl space-y-4">
+            <div className="flex items-start gap-3">
+              <div
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
+                  qaConfirmAction === 'seed'
+                    ? 'border-amber-500/30 bg-amber-500/10 text-amber-500'
+                    : 'border-rose-500/30 bg-rose-500/10 text-rose-500'
+                }`}
+              >
+                {qaConfirmAction === 'seed' ? (
+                  <Database className="h-4 w-4" />
+                ) : (
+                  <Trash2 className="h-4 w-4" />
+                )}
+              </div>
+              <div>
+                <h4 className="text-sm font-bold text-zinc-900 dark:text-white">
+                  {qaConfirmAction === 'seed'
+                    ? 'Confirm QA Monthly Data Seed'
+                    : 'Confirm QA Monthly Data Cleanup'}
+                </h4>
+                <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                  {qaConfirmAction === 'seed'
+                    ? `Insert deterministic [QA]-tagged meal logs and weigh-ins for ${selectedUser.email || selectedUser.id} in ${reviewMonth}-01, compute the Monthly MacroStack Review, and send a clickable notification?`
+                    : `Remove all [QA]-tagged meal logs, seeded QA weigh-ins, the ${reviewMonth}-01 monthly statement, and QA notifications for ${selectedUser.email || selectedUser.id}? Real user logs and weigh-ins will not be touched.`}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                disabled={qaActionLoading}
+                onClick={() => setQaConfirmAction(null)}
+                className="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={qaActionLoading}
+                onClick={handleConfirmQaAction}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold disabled:opacity-50 ${
+                  qaConfirmAction === 'seed'
+                    ? 'bg-amber-400 text-zinc-950 hover:bg-amber-300'
+                    : 'bg-rose-500 text-white hover:bg-rose-400'
+                }`}
+              >
+                {qaActionLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                <span>{qaConfirmAction === 'seed' ? 'Seed QA Data' : 'Clear QA Data'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

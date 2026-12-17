@@ -13,6 +13,9 @@ export interface ProfileFormData {
   bio?: string
   credentials?: string[]
   certLinks?: CertLink[]
+  checkInDays?: number[]
+  workingHours?: string
+  protocolNotes?: string
 }
 
 interface ProfileTabProps {
@@ -116,6 +119,15 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ onToast, formData, onFor
   const [trainerBioInput, setTrainerBioInput] = useState<string>(() => formData?.bio ?? (profile?.trainer_bio || ''))
   const [credentials, setCredentials] = useState<string[]>(() => formData?.credentials ?? parseCredentials(profile?.credentials))
   const [certLinks, setCertLinks] = useState<CertLink[]>(() => formData?.certLinks ?? parseCertLinks(profile?.certification_links))
+  const [checkInDays, setCheckInDays] = useState<number[]>(() =>
+    formData?.checkInDays ?? (Array.isArray(profile?.coach_check_in_days) ? profile.coach_check_in_days : [])
+  )
+  const [workingHoursInput, setWorkingHoursInput] = useState<string>(() =>
+    formData?.workingHours ?? (profile?.coach_working_hours || '')
+  )
+  const [protocolNotesInput, setProtocolNotesInput] = useState<string>(() =>
+    formData?.protocolNotes ?? (profile?.protocol_notes || '')
+  )
   const [savingProfile, setSavingProfile] = useState<boolean>(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<boolean>(false)
@@ -130,6 +142,15 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ onToast, formData, onFor
       if (formData?.bio === undefined) setTrainerBioInput(profile.trainer_bio || '')
       if (formData?.credentials === undefined) setCredentials(parseCredentials(profile.credentials))
       if (formData?.certLinks === undefined) setCertLinks(parseCertLinks(profile.certification_links))
+      if (formData?.checkInDays === undefined) {
+        setCheckInDays(Array.isArray(profile.coach_check_in_days) ? profile.coach_check_in_days : [])
+      }
+      if (formData?.workingHours === undefined) {
+        setWorkingHoursInput(profile.coach_working_hours || '')
+      }
+      if (formData?.protocolNotes === undefined) {
+        setProtocolNotesInput(profile.protocol_notes || '')
+      }
       setAvatarPreview(profile.avatar_url || null)
     }
   }, [profile, formData])
@@ -259,6 +280,12 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ onToast, formData, onFor
       .map((l) => ({ title: l.title.trim(), url: l.url.trim() }))
       .filter((l) => l.title.length > 0 && l.url.length > 0)
 
+    const cleanedCheckInDays = Array.from(
+      new Set(checkInDays.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))
+    )
+    const trimmedWorkingHours = workingHoursInput.trim().slice(0, 160)
+    const trimmedProtocolNotes = protocolNotesInput.trim()
+
     try {
       const { error: updateError } = await supabase
         .from('profiles')
@@ -267,6 +294,9 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ onToast, formData, onFor
           trainer_bio: trainerBioInput.trim(),
           credentials: cleanedCredentials,
           certification_links: cleanedCertLinks,
+          coach_check_in_days: cleanedCheckInDays,
+          coach_working_hours: trimmedWorkingHours || null,
+          protocol_notes: trimmedProtocolNotes || null,
         })
         .eq('id', user.id)
 
@@ -274,16 +304,22 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ onToast, formData, onFor
 
       setCredentials(cleanedCredentials)
       setCertLinks(cleanedCertLinks)
+      setCheckInDays(cleanedCheckInDays)
+      setWorkingHoursInput(trimmedWorkingHours)
+      setProtocolNotesInput(trimmedProtocolNotes)
       onFormChange?.((prev) => ({
         ...prev,
         fullName: fullNameInput.trim(),
         bio: trainerBioInput.trim(),
         credentials: cleanedCredentials,
         certLinks: cleanedCertLinks,
+        checkInDays: cleanedCheckInDays,
+        workingHours: trimmedWorkingHours,
+        protocolNotes: trimmedProtocolNotes,
       }))
       await refreshProfile()
       setSuccess(true)
-      onToast('Profile, bio & credentials updated successfully!')
+      onToast('Profile, bio & coaching schedule updated successfully!')
     } catch (err: unknown) {
       console.error('[ProfileTab] Failed to save profile:', err)
       const errorMsg = (err as Error)?.message || 'Failed to save profile. Please try again.'
@@ -521,6 +557,88 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ onToast, formData, onFor
           )}
         </div>
 
+
+        {/* Coaching Schedule & Protocol Notes */}
+        <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-5">
+          <div>
+            <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+              Check-In Days
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {[
+                { day: 1, label: 'Mon' },
+                { day: 2, label: 'Tue' },
+                { day: 3, label: 'Wed' },
+                { day: 4, label: 'Thu' },
+                { day: 5, label: 'Fri' },
+                { day: 6, label: 'Sat' },
+                { day: 0, label: 'Sun' },
+              ].map(({ day, label }) => {
+                const selected = checkInDays.includes(day)
+                return (
+                  <button
+                    key={day}
+                    type="button"
+                    onClick={() => {
+                      const next = selected
+                        ? checkInDays.filter((d) => d !== day)
+                        : [...checkInDays, day]
+                      setCheckInDays(next)
+                      onFormChange?.((prev) => ({ ...prev, checkInDays: next }))
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
+                      selected
+                        ? 'bg-emerald-500 text-zinc-950 border-emerald-500'
+                        : 'bg-zinc-50 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 border-zinc-300 dark:border-zinc-800 hover:border-emerald-500/50'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                )
+              })}
+            </div>
+            <p className="text-[11px] text-zinc-500 mt-1.5">
+              Shown in your clients&apos; Coach Hub so they know when to submit updates.
+            </p>
+          </div>
+
+          <div>
+            <label htmlFor="settings_working_hours" className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+              Working Hours
+            </label>
+            <input
+              id="settings_working_hours"
+              type="text"
+              maxLength={160}
+              value={workingHoursInput}
+              onChange={(e) => {
+                const val = e.target.value
+                setWorkingHoursInput(val)
+                onFormChange?.((prev) => ({ ...prev, workingHours: val }))
+              }}
+              placeholder="e.g. Mon–Fri, 08:00–18:00 UK"
+              className="w-full max-w-lg px-3.5 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 text-zinc-900 dark:text-white text-xs focus:outline-none focus:border-emerald-500 transition"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="settings_protocol_notes" className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+              Default Protocol Notes
+            </label>
+            <textarea
+              id="settings_protocol_notes"
+              rows={3}
+              value={protocolNotesInput}
+              onChange={(e) => {
+                const val = e.target.value
+                setProtocolNotesInput(val)
+                onFormChange?.((prev) => ({ ...prev, protocolNotes: val }))
+              }}
+              placeholder="Standard hydration, sleep, or check-in guidance visible to all linked clients..."
+              className="w-full max-w-2xl px-3.5 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 text-zinc-900 dark:text-white text-xs focus:outline-none focus:border-emerald-500 transition leading-relaxed"
+            />
+          </div>
+        </div>
 
         <div className="pt-2">
           <button

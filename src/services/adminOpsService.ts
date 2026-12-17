@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 export type OpsTestTier = 'free' | 'pro' | 'athlete'
 export type OpsPushRoute =
   | '/weekly-report'
+  | '/monthly-review'
   | '/daily-blueprint'
   | '/subscription'
   | '/(tabs)'
@@ -17,6 +18,50 @@ export interface OpsTargetUser {
   trial_tier: string | null
   trial_ends_at: string | null
   push_token_count: number
+  beta_tester: boolean
+}
+
+export interface MonthlyReviewRecord {
+  id: string
+  user_id: string
+  month_start_date: string
+  days_logged: number
+  on_track_days: number
+  consistency_pct: number
+  protein_hit_days: number
+  longest_streak_days: number
+  avg_calories: number
+  avg_protein: number
+  strongest_day_label: string | null
+  trickiest_day_label: string | null
+  weight_delta_kg: number | null
+  since_day_one: Record<string, unknown> | null
+}
+
+export interface TriggerMonthlyReviewResult {
+  unlocked: boolean
+  days_logged: number
+  month_start_date: string
+  review: MonthlyReviewRecord | null
+  notification_sent: boolean
+}
+
+export interface SeedMonthlyReviewQaResult {
+  unlocked: boolean
+  days_logged: number
+  month_start_date: string
+  seeded_daily_logs: number
+  seeded_weight_logs: number
+  review: MonthlyReviewRecord | null
+  notification_sent: boolean
+}
+
+export interface ClearMonthlyReviewQaResult {
+  cleared_daily_logs: number
+  cleared_weight_logs: number
+  cleared_reviews: number
+  cleared_notifications: number
+  month_start_date: string
 }
 
 export interface GenerateWeeklyReportResult {
@@ -91,4 +136,22 @@ export const adminOpsService = {
 
   setUserTier: (params: { target_user_id: string; tier: OpsTestTier }) =>
     invokeAdminOps<SetUserTierResult>('set_user_tier', params),
+
+  triggerMonthlyReview: (targetUserId: string, monthStartDate: string) =>
+    invokeAdminOps<TriggerMonthlyReviewResult>('trigger_monthly_review', {
+      target_user_id: targetUserId,
+      month_start_date: monthStartDate,
+    }),
+
+  seedMonthlyReviewQa: (targetUserId: string, monthStartDate: string) =>
+    invokeAdminOps<SeedMonthlyReviewQaResult>('seed_monthly_review_qa', {
+      target_user_id: targetUserId,
+      month_start_date: monthStartDate,
+    }),
+
+  clearMonthlyReviewQa: (targetUserId: string, monthStartDate: string) =>
+    invokeAdminOps<ClearMonthlyReviewQaResult>('clear_monthly_review_qa', {
+      target_user_id: targetUserId,
+      month_start_date: monthStartDate,
+    }),
 }

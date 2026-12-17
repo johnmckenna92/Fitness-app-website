@@ -10,6 +10,9 @@ import { TrainingAndActivityPanel } from '../components/client-deep-dive/Trainin
 import { MealPlanAssignmentPanel } from '../components/client-deep-dive/MealPlanAssignmentPanel'
 import { WeightTelemetryPanel } from '../components/client-deep-dive/WeightTelemetryPanel'
 import { ActivitySummaryPanel } from '../components/client-deep-dive/ActivitySummaryPanel'
+import { ClientCoachHubPanel } from '../components/client-deep-dive/ClientCoachHubPanel'
+import { ProgressPhotosPanel } from '../components/client-deep-dive/ProgressPhotosPanel'
+import { MonthlyReviewPanel } from '../components/client-deep-dive/MonthlyReviewPanel'
 import { PushNotificationSender } from '../components/client-deep-dive/PushNotificationSender'
 import type { Tables } from '../types/database'
 
@@ -157,6 +160,21 @@ export const ClientDeepDive = () => {
 
               {/* Opt-In Daily Activity & Recovery Summaries */}
               <ActivitySummaryPanel client={client} />
+
+              {/* Human Coach Hub: Documents & Async Q&A (Base Platform) */}
+              <ClientCoachHubPanel
+                trainerId={user?.id || ''}
+                client={client}
+              />
+
+              {/* Progress Photo Check-Ins & Side-by-Side Comparison (Base Platform) */}
+              <ProgressPhotosPanel
+                trainerId={user?.id || ''}
+                client={client}
+              />
+
+              {/* Monthly MacroStack Review Statement (Base Platform) */}
+              <MonthlyReviewPanel client={client} />
 
               {/* Push Notifications */}
               <PushNotificationSender
